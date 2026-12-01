@@ -51,15 +51,15 @@
 
 - **Languages**: supports **简体中文 / 繁體中文 / English**.
 
-- **In-process floating subtitles**: the window hangs directly inside the DLsiteSound process (`WindowManager` + `TYPE_APPLICATION_OVERLAY`) and shares the same `SubtitleRepository` instance with all the hooks, so it needs **no cross-process IPC and no separate Service**.
+- **In-process floating subtitles**: pins a subtitle window synced with playback progress onto the DLsiteSound playback page; it can be dragged and resized, hangs directly inside the DLsiteSound process (`WindowManager` + `TYPE_APPLICATION_OVERLAY`), and shares the same `SubtitleRepository` instance with all the hooks, so it needs **no cross-process IPC and no separate Service**.
     
 - **Status bar subtitles**: **mirrors the current subtitle line to the system status bar** — a persistent `FrameLayout` is injected into the SystemUI process, and the app process pushes subtitle lines to it via a **cross-process broadcast**. Toggled by a single tap on the `Status ON / Status OFF` pill button on the left of the playback page. See [docs/statusbar-subtitle.md](docs/statusbar-subtitle.md).
   - When the `com.android.systemui` scope is not authorized, the `Status ON / Status OFF` button on the left disappears.
   - Floating-window and status-bar subtitles can be used at the same time without interfering with each other.
 
-- **Visual settings page**: the module ships a floating-subtitle settings page (status card, typography, and more); changes take effect as soon as you tap "Save settings".
+- **Visual settings page**: the module ships its own settings page for tuning the main subtitle / inactive lines / typography / liquid glass and more; changes take effect as soon as you tap "Save settings".
 - **Experimental features**: a home for capabilities that are **not yet performance-stable / carry some risk**, **hidden by default**. **Tap the status card five times in a row** on the settings page (no more than 3 s between consecutive taps) to unlock it; even after unlocking, you still have to tap "Save settings" for it to be written into the config.
-  - **Subtitle cache**: covers "offline subtitle cache" and "subtitle prefetch". **What each readout means, when it resets to zero, and common misreadings** are explained in [docs/字幕缓存读数说明.md](docs/字幕缓存读数说明.md). Track switching still prefers **cloud subtitles first**.
+  - **Subtitle cache**: can automatically capture subtitle files while caching / playing tracks; covers the two sub-features "offline subtitle cache" and "subtitle prefetch", and keeps subtitles available when the network is poor. **What each readout means, when it resets to zero, and common misreadings** are explained in [docs/字幕缓存读数说明.md](docs/字幕缓存读数说明.md). Track switching still prefers **cloud subtitles first**.
     - ⚠️ **You may see the cache "reset" once after an upgrade**: if a module upgrade changes the cache format, the old cache is **invalidated and rebuilt wholesale** — play the works again and it comes back.
   - **Fullscreen subtitles**: when on, **long-press** the playback-page "Popup" capsule to enter the fullscreen lyrics layer (unavailable when there are no subtitles). Cover-art palette + blur backdrop; top-right settings for typography (active/inactive scale + alignment) are fullscreen-only and persisted; other typography mostly follows the floating window.
 
