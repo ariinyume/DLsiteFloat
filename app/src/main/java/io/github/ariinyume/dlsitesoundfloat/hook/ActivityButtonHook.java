@@ -2780,6 +2780,13 @@ public class ActivityButtonHook {
                     //   ⇒ 生命周期这两行只算诊断级。
                     LogGate.debug(TAG, " activity onResume -> ensureButton");
                     ensureButton(activity, repo);
+                    // 【code 1089】回前台：若全屏标志仍开着，重新挂上（pause 时 sActivity
+                    // 被清空，sync 会推迟挂载；这里补一刀）。
+                    try {
+                        io.github.ariinyume.dlsitesoundfloat.window.FullscreenSubtitleManager
+                                .getInstance().sync(activity);
+                    } catch (Throwable ignored) {
+                    }
                 }
             });
 

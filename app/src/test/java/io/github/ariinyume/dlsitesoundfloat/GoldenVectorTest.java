@@ -265,8 +265,9 @@ public class GoldenVectorTest {
         assertFalse(HostInfo.versionAtLeast("", 2, 22, 1));
         assertFalse(HostInfo.versionAtLeast(null, 2, 22, 1));
 
-        // 【code 1080】2.24.1 已入白名单最新位；布局闸仍是 ≥2.22.1。
-        assertEquals("2.24.1", HostInfo.VERIFIED_VERSION);
+        // 【code 1091】2.25.0 已入白名单最新位；布局闸仍是 ≥2.22.1。
+        assertEquals("2.25.0", HostInfo.VERIFIED_VERSION);
+        assertTrue(HostInfo.versionAtLeast("2.25.0", 2, 22, 1));
         assertTrue(HostInfo.versionAtLeast("2.24.1", 2, 22, 1));
         assertTrue(HostInfo.versionAtLeast("2.24.0", 2, 22, 1));
     }
@@ -291,6 +292,36 @@ public class GoldenVectorTest {
                 "https://play.dlsite.com/", TestAccessBridge.prefetchRefererOf(null));
         assertEquals("https://play.dlsite.com/", TestAccessBridge.prefetchRefererOf(""));
         assertEquals("https://play.dlsite.com/", TestAccessBridge.prefetchRefererOf("not-a-url"));
+    }
+
+    /**
+     * 【code 1088 / RJ01743395】同包多语言同长：日文无 VTT（N）+ 简中有字幕（T）
+     * 不得互斥；只有「纯 N」才阻断。真机 idx：N 225192 与 T 225192 同 workKey。
+     */
+    @Test
+    public void prefetchBlocksDuration_siblingLangDoesNotBlock() {
+        assertFalse("同包 N+T = 兄弟语言，不阻断",
+                TestAccessBridge.prefetchPackBlocksDuration(true, true));
+        assertTrue("纯 N 仍阻断（跨作品安全）",
+                TestAccessBridge.prefetchPackBlocksDuration(true, false));
+        assertFalse(TestAccessBridge.prefetchPackBlocksDuration(false, true));
+        assertFalse(TestAccessBridge.prefetchPackBlocksDuration(false, false));
+    }
+
+    /**
+     * 【code 1088】陈旧作品键：不在候选且不是「已知无字幕」⇒ 丢掉走推断；
+     * 真无字幕键保留，让 CacheIdentity 拒绝错配。
+     */
+    @Test
+    public void prefetchResolveWorkKeyHint_dropsStaleKeepsKnownUnsubtitled() {
+        assertEquals("在候选里 ⇒ 保留",
+                "w:mine", TestAccessBridge.prefetchResolveWorkKeyHint("w:mine", true, false));
+        assertNull("陈旧键 ⇒ 丢掉",
+                TestAccessBridge.prefetchResolveWorkKeyHint("w:prev", false, false));
+        assertEquals("已知无字幕 ⇒ 保留（decide 会拒）",
+                "w:nosub", TestAccessBridge.prefetchResolveWorkKeyHint("w:nosub", false, true));
+        assertNull(TestAccessBridge.prefetchResolveWorkKeyHint(null, false, false));
+        assertNull(TestAccessBridge.prefetchResolveWorkKeyHint("", false, false));
     }
 
     // ══════════════════════════════════════════════════════════════

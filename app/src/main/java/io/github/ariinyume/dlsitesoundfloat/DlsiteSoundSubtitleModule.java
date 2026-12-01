@@ -184,7 +184,15 @@ public class DlsiteSoundSubtitleModule extends XposedModule {
         //    下面这段 2.1.4 描述只用**功能性说法**（「按签名形状定位宿主对象」），
         //    绝不写出具体方法名或被移除的类名。
         // 版本核验锚点（**常开、只留这一行**）：详细变更历史已归入「调试日志」开关。
-        XposedCompat.log("[DLsiteSoundFloat] ==== BUILD 2.5.0 / code 1087");
+        XposedCompat.log("[DLsiteSoundFloat] ==== BUILD 2.5.1 / code 1095");
+        LogGate.debug("[DLsiteSoundFloat] ==== BUILD 2.5.1 / code 1095 （【code 1095】全屏对齐改为 M3 Expressive 连通分段：外侧半高胶囊、内侧 8dp、段间距 3dp；选中走封面采样色。只升 code：1094→1095 / 1201.8。）");
+        LogGate.debug("[DLsiteSoundFloat] ==== BUILD 2.5.1 / code 1094 （【code 1094】①设置弹窗霜面改回 1092 frostChip（去掉黑底）。②全屏对齐迁入全屏设置弹窗，Float 设置页去掉该行；FullscreenScalePrefs 持久。③只升 code：1093→1094 / 1201.7。）");
+        LogGate.debug("[DLsiteSoundFloat] ==== BUILD 2.5.1 / code 1093 （【code 1093】①versionName→2.5.1。②设置页全屏字幕显示下加「长按悬浮窗」说明。③设置弹窗深色地板+霜面叠层，不再过透。④非活动缩放>1 restyleAll 后 requestLayout+渐隐重算，修空白。code 1092→1093 / 1201.6。）");
+        LogGate.debug("[DLsiteSoundFloat] ==== BUILD 2.5.0 / code 1092 （【code 1092 —— 全屏设置霜面】①截图+MATCH_PARENT 模糊层把弹窗撑成全屏脏条、黑字叠半透底难读。②改 LiquidGlass frostChip blurPct=30 + 白字；去掉截图层。③只升 code：2.5.0 / 1091→1092 / 1201.5。）");
+        LogGate.debug("[DLsiteSoundFloat] ==== BUILD 2.5.0 / code 1091 （【code 1091 —— 全屏打不开 + 宿主 2.25.0】①1090 在宿主 Activity 里 new Material Slider，无 M3 主题资源 ⇒ 构造抛错 ⇒ show() 清 fullscreenOpen，表现为打不开；改自绘 SeekBar（粗轨+竖手柄，封面采样色）。②HostInfo VERIFIED_VERSION→2.25.0，白名单保留 2.24.1；依据 dlsite2250 delta：FLOAT/MORIMOD PASS、反篡改 CLEAN、原生未动，Ari 真机可用。③只升 code：2.5.0 / 1090→1091 / 1201.4。）");
+        LogGate.debug("[DLsiteSoundFloat] ==== BUILD 2.5.0 / code 1090 （【code 1090 —— 全屏设置弹窗】①弹窗底 30% 高斯模糊（截背后 + RenderEffect）。②M3 Expressive：标题「全屏字幕设置」+ 主字幕放大比例 / 非活动行缩放比例 + 16dp 粗轨竖手柄；滑条主题色用封面采样。③手势 inset 内设置/返回/弹窗不再穿透到宿主信息页；回前台 scheduleKeepFront 多拍置顶。④只升 code：2.5.0 / 1089→1090 / 1201.3。）");
+        LogGate.debug("[DLsiteSoundFloat] ==== BUILD 2.5.0 / code 1089 （【code 1089 —— 全屏字幕四修】①切后台 onPause 清 sActivity 不再连带清 fullscreenOpen；回前台 onResume sync 重挂；decor 父节点对不上则 remount。②换轨瞬时无字幕 / softNoSubtitles 不立刻关。③无字幕排队 5s 再关（timer 不因 sync 重置）。④右上角霜面设置：全屏专用 activeScale/inactiveScalePct（默认 ×1.5/×1.2，FullscreenScalePrefs 持久），其它样式继承悬浮窗。⑤只升 code：2.5.0 / 1088→1089 / 1201.2。）");
+        LogGate.debug("[DLsiteSoundFloat] ==== BUILD 2.5.0 / code 1088 （【code 1088 —— RJ01743395 多语言同长挡字幕】①真机：预取 idx 里 225192ms 同时有 N（日文无 VTT）与 T（简中有字幕），cache gate / find 旧口径「任一 N 即否决」把有字幕轨也挡死；换轨时上一作品的 freshWorkKey 还在 3 分钟窗内 ⇒ CacheIdentity「作品键不在预取池里」假拒。②修法：阻断性负证据改为「整包有 N 且无同长 T」才否决（同包 N+T=兄弟语言）；hint 不在候选且不是「已知无字幕」⇒ 当陈旧丢掉走推断。③只升 code：2.5.0 / 1087→1088 / 1201.1。）");
         LogGate.debug("[DLsiteSoundFloat] ==== BUILD 2.5.0 / code 1087 （【code 1087 —— 首行不压灰】① 完全在显示区内的行保持 alpha=1。② 仅行顶裁进死区时按残留高度渐隐。③ 只升 code：2.5.0 / 1086→1087 / 1126.8。）");
         LogGate.debug("[DLsiteSoundFloat] ==== BUILD 2.5.0 / code 1086 （【code 1086 —— 显示区钉返回钮下】① clipToPadding 硬裁切，字幕不进返回钮背后。② 柔隐只在裁切线以下 soft 带。③ 只升 code：2.5.0 / 1085→1086 / 1126.7。）");
         LogGate.debug("[DLsiteSoundFloat] ==== BUILD 2.5.0 / code 1085 （【code 1085 —— 全屏空白回归】① 1084 的 DST_IN+硬件层在 ColorOS 上把字幕整层抹掉；改为按行可见 Y 调 alpha 做顶边渐隐。② 滚动条仍关。③ 只升 code：2.5.0 / 1084→1085 / 1126.6。）");

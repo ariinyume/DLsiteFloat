@@ -41,7 +41,7 @@ plugins {
 //                    只是仓库内可读别名 ⇒ 改它**不必重新出包**。
 //                 ⚠️ 2026-10-14 回溯：1013~1017 都构建于 10-14，label 已由 `1008.30`
 //                    回填为 `1014.1`~`1014.5`；10-13 及更早的条目**保留旧值**（历史记录）。
-def appVersionTag = '2.5.0'
+def appVersionTag = '2.5.1'
 // ⚠️ 写成 int 字面量 925（不要写 0925 —— Groovy 可能按八进制/前导零解析）：
 //    versionCode 的**数值**是 925，管理器里显示 925，可读语义看 appVersionCodeLabel。
 // ── 版本履历（code 994 / label 1008.15）──
@@ -788,6 +788,34 @@ def appVersionTag = '2.5.0'
 //   ① 预览面板渐变 alpha + 连续盒式模糊（blurTileInterpolated / lerpArgb）。
 //   ⚠️ 只升 code：versionName / tag 保持 2.4.4，versionCode 1060 → 1061、label 1113.2。
 //
+// 【code 1095 / 2.5.1】全屏对齐改 M3 Expressive 连通分段（外侧胶囊/内侧 8dp，非三独立钮）。
+//   ⚠️ 只升 code：versionName / tag 保持 2.5.1，versionCode 1094 → 1095、label 1201.8。
+//
+// 【code 1094 / 2.5.1】全屏设置霜面改回 1092；对齐迁入全屏弹窗（Float 设置页去掉）。
+//   ⚠️ 只升 code：versionName / tag 保持 2.5.1，versionCode 1093 → 1094、label 1201.7。
+//
+// 【code 1093 / 2.5.1】升 2.5.1：全屏设置霜面加厚；非活动缩放>1 空白修复；
+//   设置页「全屏字幕显示」下加长按说明小字。
+//   ⚠️ versionName / tag 2.5.0 → 2.5.1，versionCode 1092 → 1093、label 1201.6。
+//
+// 【code 1092 / 2.5.0】全屏设置弹窗：去掉截图模糊叠层（曾撑满全屏）；改 Spicy 霜面
+//   blurPct=30 + 白字；滑条未走段半透白。
+//   ⚠️ 只升 code：versionName / tag 保持 2.5.0，versionCode 1091 → 1092、label 1201.5。
+//
+// 【code 1091 / 2.5.0】修全屏打不开（宿主无 Material 主题致 Slider 炸）+ 宿主 2.25.0 入白名单。
+//   ⚠️ 只升 code：versionName / tag 保持 2.5.0，versionCode 1090 → 1091、label 1201.4。
+//
+// 【code 1090 / 2.5.0】全屏设置弹窗：30% 高斯模糊底 + M3 Expressive 布局/粗轨滑条
+//   （封面采样主题色）；手势区不穿透设置/返回钮；回前台多拍 bringToFront。
+//   ⚠️ 只升 code：versionName / tag 保持 2.5.0，versionCode 1089 → 1090、label 1201.3。
+//
+// 【code 1089 / 2.5.0】全屏字幕四修：切后台/回前台保持；换轨瞬时无字幕不立刻关；
+//   无字幕延迟 5s 再关；右上角设置（全屏专用主字幕× / 非活动×，默认 1.5/1.2，可持久）。
+//   ⚠️ 只升 code：versionName / tag 保持 2.5.0，versionCode 1088 → 1089、label 1201.2。
+//
+// 【code 1088 / 2.5.0】RJ01743395 多语言同长：同包 N+T 不再互斥挡预取/缓存；陈旧作品键可推断。
+//   ⚠️ 只升 code：versionName / tag 保持 2.5.0，versionCode 1087 → 1088、label 1201.1。
+//
 // 【code 1087 / 2.5.0】全屏首行不压灰：完全在显示区内的行 alpha=1；仅裁进顶边的行按残留比例渐隐。
 //   ⚠️ 只升 code：versionName / tag 保持 2.5.0，versionCode 1086 → 1087、label 1126.8。
 //
@@ -862,9 +890,9 @@ def appVersionTag = '2.5.0'
 //   ① 真机 184943：1069 四边 keep 导致竖屏难贴边、横屏左上贴不了。
 //   ② insetL/T=0；insetR/B=EDGE_KEEP。
 //   ⚠️ 只升 code：versionName / tag 保持 2.4.5，versionCode 1069 → 1070、label 1117.4。
-def appVersionCode = 1087
-def appVersionCodeLabel = '1126.8'
-def appVersionName = '2.5.0'
+def appVersionCode = 1095
+def appVersionCodeLabel = '1201.8'
+def appVersionName = '2.5.1'
 
 android {
     namespace 'io.github.ariinyume.dlsitesoundfloat'

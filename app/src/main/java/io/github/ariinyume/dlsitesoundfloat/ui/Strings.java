@@ -190,10 +190,20 @@ public enum Strings {
             "Experimental features unlocked — remember to save"),
     /** 实验性子开关：全屏字幕显示。 */
     FULLSCREEN_SUBTITLE("全屏字幕显示", "全螢幕字幕顯示", "Fullscreen subtitles"),
+    /** 【code 1093】「全屏字幕显示」下方说明小字。 */
+    FULLSCREEN_SUBTITLE_HINT("在宿主播放页长按悬浮窗按钮使用",
+            "在宿主播放頁長按懸浮窗按鈕使用",
+            "Long-press the floating button on the player page"),
     /** 全屏字幕独立对齐（三段：左/中/右）。 */
     FULLSCREEN_ALIGN("全屏字幕对齐", "全螢幕字幕對齊", "Fullscreen alignment"),
     /** 全屏右下角：跟随字幕（仅手滑后出现；文案三语固定，无「点击跟随」态）。 */
     FOLLOW_SUBTITLES("跟随字幕", "跟隨字幕", "Follow subtitles"),
+    /** 【code 1090】全屏设置弹窗标题。 */
+    FULLSCREEN_SETTINGS_TITLE("全屏字幕设置", "全螢幕字幕設定", "Fullscreen subtitle settings"),
+    /** 【code 1090】全屏设置：主字幕放大比例（与设置页「倍数」文案区分）。 */
+    FULLSCREEN_ACTIVE_SCALE("主字幕放大比例", "主字幕放大比例", "Active line scale"),
+    /** 【code 1090】全屏设置：非活动行缩放比例。 */
+    FULLSCREEN_INACTIVE_SCALE("非活动行缩放比例", "非活動行縮放比例", "Inactive line scale"),
 
     // ── 其他（PRD §FR-07 / 备份恢复 / 常亮）────────────────────────────
     /**

@@ -614,10 +614,6 @@ public class SettingsActivity extends AppCompatActivity implements SettingsHost 
     private SwitchRow mRowSubtitleCache;
     /** 实验性：「全屏字幕显示」子开关。 */
     private SwitchRow mRowFullscreenSubtitle;
-    /** 实验性：「全屏字幕对齐」三段控件（仅全屏子开关开时显示）。 */
-    private SegmentedRow mRowFullscreenAlign;
-    /** 全屏对齐标签+轨道的容器（用于整块显隐）。 */
-    private View mFullscreenAlignBlock;
     /**
      * 【code 1007】「字幕缓存」占用读数（{@code 已缓存 N 轨 · 占用 X MB / 256 MB}）。
      *
@@ -3074,41 +3070,22 @@ public class SettingsActivity extends AppCompatActivity implements SettingsHost 
     }
 
     /**
-     * 实验性：「全屏字幕显示」开关 +「全屏字幕对齐」三段（对齐仅在子开关开时可见）。
+     * 实验性：「全屏字幕显示」开关。
+     * <p>【code 1094】「全屏字幕对齐」已迁到全屏页设置弹窗，此处不再展示。
      */
     private void buildFullscreenSubtitleRows(LinearLayout parent) {
         mRowFullscreenSubtitle = addSwitchRow(parent, Strings.FULLSCREEN_SUBTITLE,
                 this::onFullscreenSubtitleToggled);
-        LinearLayout alignWrap = new LinearLayout(this);
-        alignWrap.setOrientation(LinearLayout.VERTICAL);
-        mRowFullscreenAlign = addSegmentedRow(alignWrap, Strings.FULLSCREEN_ALIGN, new String[]{
-                Strings.ALIGN_LEFT.get(mLang), Strings.ALIGN_CENTER.get(mLang),
-                Strings.ALIGN_RIGHT.get(mLang)}, v -> {
-            if (mSyncing) {
-                return;
-            }
-            mDraft.fullscreenTextAlign = SettingsImportLogic.alignValueOf(v);
-            markDirty();
-        });
-        parent.addView(alignWrap);
-        mFullscreenAlignBlock = alignWrap;
-        applyFullscreenAlignVisibility();
     }
 
     private void onFullscreenSubtitleToggled(boolean enabled) {
         mDraft.fullscreenSubtitleEnabled = enabled;
-        applyFullscreenAlignVisibility();
         markDirty();
     }
 
-    /** 全屏对齐行显隐：总闸开且全屏子开关开。 */
+    /** 【code 1094】对齐已迁出；保留空实现以免旧调用点编译失败。 */
     private void applyFullscreenAlignVisibility() {
-        if (mFullscreenAlignBlock == null) {
-            return;
-        }
-        boolean show = SettingsExperimentalLogic.shouldShowFullscreenAlign(
-                mDraft.experimentalEnabled, mDraft.fullscreenSubtitleEnabled);
-        mFullscreenAlignBlock.setVisibility(show ? View.VISIBLE : View.GONE);
+        // no-op
     }
 
     /**
@@ -4567,9 +4544,7 @@ public class SettingsActivity extends AppCompatActivity implements SettingsHost 
             //   它来自宿主广播，由 applyCacheStats 单独负责）
             setSwitch(mRowSubtitleCache, mDraft.subtitleCacheEnabled);
             setSwitch(mRowFullscreenSubtitle, mDraft.fullscreenSubtitleEnabled);
-            setSegmented(mRowFullscreenAlign,
-                    SettingsImportLogic.alignIndex(mDraft.fullscreenTextAlign));
-            applyFullscreenAlignVisibility();
+            // 【code 1094】全屏对齐已迁到全屏页弹窗
             // 【2.2.9】液态玻璃开关
             setSwitch(mRowLiquidGlass, mDraft.liquidGlass);
             // 【2.2.11b】模糊强度（0–100）
@@ -5169,6 +5144,10 @@ public class SettingsActivity extends AppCompatActivity implements SettingsHost 
         // 【code 1064】按指令去掉「字幕间行距 / 换行额外行距 / 字体跟随系统」三行副标题。
         if (label == Strings.BLUR_RADIUS) {
             return Strings.SUP_BLUR_RADIUS;
+        }
+        // 【code 1093】全屏字幕入口说明。
+        if (label == Strings.FULLSCREEN_SUBTITLE) {
+            return Strings.FULLSCREEN_SUBTITLE_HINT;
         }
         return null;
     }

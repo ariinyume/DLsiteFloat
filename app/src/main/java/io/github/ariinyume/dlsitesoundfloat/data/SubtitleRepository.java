@@ -1857,7 +1857,22 @@ public class SubtitleRepository implements LineSource {
             java.util.Set<String> diskKeys = cacheUsable()
                     ? SubtitleCache.get().workKeysForDuration(durMs)
                     : java.util.Collections.<String>emptySet();
-            CacheIdentity.Decision d = CacheIdentity.decide(durMs, freshWorkKey(), cand,
+            // 【code 1088】freshWorkKey 可能是上一部作品留下的（3 分钟窗内切到新作品、
+            //   且离线拿不到新 JSON）。hint 不在候选里时：若该键此时长「已知无字幕」
+            //   就保留（decide 会拒，防错配）；否则当陈旧丢掉，走推断。
+            //   真机 09:41 RJ01743395：hint=RJ01539698 →「作品键不在预取池里」假拒。
+            String rawHint = freshWorkKey();
+            boolean hintIn = rawHint != null && cand.containsKey(rawHint);
+            boolean hintNoSub = !hintIn && rawHint != null
+                    && io.github.ariinyume.dlsitesoundfloat.hook.ZiptreePrefetch
+                            .isKnownUnsubtitled(rawHint, durMs);
+            String hint = io.github.ariinyume.dlsitesoundfloat.hook.ZiptreePrefetch
+                    .resolveWorkKeyHint(rawHint, hintIn, hintNoSub);
+            if (rawHint != null && hint == null) {
+                XposedCompat.log("[DLsiteSoundFloat] [code 1088] stale work-key hint dropped"
+                        + " (not in candidates, not known-unsubtitled) dur=" + durMs + "ms");
+            }
+            CacheIdentity.Decision d = CacheIdentity.decide(durMs, hint, cand,
                     diskKeys, otherObservedDurs(PlaylistKey.identityIndex(newIdentity)));
             if (!d.hit()) {
                 if (!cand.isEmpty()) {
