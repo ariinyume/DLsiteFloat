@@ -38,6 +38,8 @@ public class AmbientCoverBackdrop extends FrameLayout {
     private final Handler main = new Handler(Looper.getMainLooper());
     private Bitmap lastArt;
     private int gen;
+    /** 封面采样主色（顶色），供全屏设置滑条主题用。 */
+    private int accentColor = CoverAmbientLogic.FALLBACK_TOP;
 
     public AmbientCoverBackdrop(Context context) {
         this(context, null);
@@ -111,6 +113,7 @@ public class AmbientCoverBackdrop extends FrameLayout {
         } catch (Throwable ignored) {
         }
         int[] pair = CoverAmbientLogic.fallbackPair(accent);
+        accentColor = pair[0] | 0xFF000000;
         setWash(pair[0], pair[1]);
         artView.setImageDrawable(null);
         artView.setBackgroundColor(pair[1]);
@@ -123,6 +126,7 @@ public class AmbientCoverBackdrop extends FrameLayout {
         }
         recycleLast();
         lastArt = prep.blurred;
+        accentColor = prep.top | 0xFF000000;
         artView.setImageDrawable(new BitmapDrawable(getResources(), lastArt));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             try {
@@ -132,6 +136,11 @@ public class AmbientCoverBackdrop extends FrameLayout {
             }
         }
         setWash(prep.top, prep.bottom);
+    }
+
+    /** 当前封面采样主色（失败时为兜底深色）。 */
+    public int getAccentColor() {
+        return accentColor != 0 ? accentColor : CoverAmbientLogic.FALLBACK_TOP;
     }
 
     private void setWash(int top, int bottom) {

@@ -413,6 +413,22 @@ public Win(long needMs, long sinceMs, boolean goneStill, boolean hasEvidence) {
         return ZiptreePrefetch.refererOf(baseUrl);
     }
 
+    /**
+     * 【code 1088】单包阻断性负证据（同包 N+T 并存不算阻断）。
+     *
+     * <p>入参是「该包在此时长是否有 N / 是否有 T」两个布尔，避免测试去构造
+     * package-private 的 {@code Pack}。
+     */
+    public static boolean prefetchPackBlocksDuration(boolean hasNoSubAtDur, boolean hasSubAtDur) {
+        return ZiptreePrefetch.blocksDuration(hasNoSubAtDur, hasSubAtDur);
+    }
+
+    /** 【code 1088】陈旧作品键整理（纯函数）。 */
+    public static String prefetchResolveWorkKeyHint(String hint, boolean hintInCandidates,
+                                                    boolean hintKnownUnsubtitled) {
+        return ZiptreePrefetch.resolveWorkKeyHint(hint, hintInCandidates, hintKnownUnsubtitled);
+    }
+
     // ── GeomSnapshotPolicy / OtherHidePolicy（code 1050 / A1）──────────
 
     public static boolean acceptSliderCenter(boolean hasMain, int y, boolean stable) {

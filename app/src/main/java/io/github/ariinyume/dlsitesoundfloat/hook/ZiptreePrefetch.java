@@ -487,10 +487,11 @@ public final class ZiptreePrefetch {
         synchronized (LOCK) {
             snapshot = new ArrayList<>(PACKS.values());
         }
-        // 【code 1039】全局负证据：任一预取包里存在「等长但明确无字幕」的轨 ⇒
-        //   当前时长无法唯一认人。**有作品键也要查**：freshWorkKey 可能是上一部作品的
-        //   陈旧值（切到无字幕作品时宿主不会发新 JSON），只查当前作品键会放过跨作品误配。
-        if (hasAnyNoSubtitle(snapshot, durMs)) {
+        // 【code 1039 / 1088】阻断性负证据：某个预取包在此时长上「只有无字幕轨、没有有字幕轨」
+        //   ⇒ 当前时长无法唯一认人。同包内 N+T 并存（多语言同长音轨，真机 RJ01743395）
+        //   不算阻断 —— 那是兄弟语言版本，不是「这部作品此时长无字幕」。
+        //   **有作品键也要查**：freshWorkKey 可能是上一部作品的陈旧值。
+        if (hasBlockingNoSubtitle(snapshot, durMs)) {
             LogGate.debug(TAG, " REFUSE dur=" + durMs + "ms (some prefetched work has"
                     + " unsubtitled track with same duration)");
             return null;
@@ -533,16 +534,115 @@ public final class ZiptreePrefetch {
         return null;
     }
 
-    /** 【code 1039】全池负证据：任一作品的「等长但明确无字幕」轨。 */
-    private static boolean hasAnyNoSubtitle(List<Pack> packs, long durMs) {
+    /**
+     * 【code 1039 / 1088】全池<strong>阻断性</strong>负证据。
+     *
+     * <p>旧口径（1039）：任一包里出现等长 N 行就一票否决。真机 RJ01743395 的
+     * {@code 3_簡体字版/TRACK} 与日文版同长：ziptree 里同一 duration 既有无 VTT 的
+     * 日文轨（N）又有带字幕的简中轨（T）⇒ 有字幕的轨也被否掉，预取与磁盘缓存双双空白。
+     *
+     * <p>新口径：只看<strong>整包</strong>——该包在此时长上有 N、且没有同长 T，才算
+     * 「这部作品此时长明确无字幕」。同包 N+T 并存 = 多语言兄弟轨，不阻断。
+     * 跨作品安全不变：A 只有 N、B 有 T ⇒ A 的纯 N 仍否决，宁可空白不放错台词。
+     */
+    private static boolean hasBlockingNoSubtitle(List<Pack> packs, long durMs) {
         for (Pack p : packs) {
-            for (NoSubtitleTrack n : p.noSubtitleTracks) {
-                if (Math.abs(n.durMs - durMs) <= DUR_TOLERANCE_MS) {
-                    return true;
-                }
+            if (packBlocksDuration(p, durMs)) {
+                return true;
             }
         }
         return false;
+    }
+
+    /**
+     * 【code 1088】单包是否对此时长构成阻断性负证据。
+     *
+     * @return true = 有等长无字幕轨、且没有等长有字幕轨
+     */
+    static boolean packBlocksDuration(Pack p, long durMs) {
+        if (p == null || durMs <= 0L) {
+            return false;
+        }
+        boolean hasN = false;
+        boolean hasT = false;
+        for (NoSubtitleTrack n : p.noSubtitleTracks) {
+            if (Math.abs(n.durMs - durMs) <= DUR_TOLERANCE_MS) {
+                hasN = true;
+                break;
+            }
+        }
+        for (Track t : p.tracks) {
+            if (Math.abs(t.durMs - durMs) <= DUR_TOLERANCE_MS) {
+                hasT = true;
+                break;
+            }
+        }
+        return blocksDuration(hasN, hasT);
+    }
+
+    /**
+     * 【code 1088】阻断性负证据的零状态内核（同包 N+T = 多语言兄弟轨，不阻断）。
+     */
+    static boolean blocksDuration(boolean hasNoSubAtDur, boolean hasSubAtDur) {
+        return hasNoSubAtDur && !hasSubAtDur;
+    }
+
+    /**
+     * 【code 1088】这个作品键在此时长上是否「已知无字幕」（有 N、无同键 T）。
+     *
+     * <p>给换轨侧分辨「陈旧作品键」与「当前作品此时长真的无字幕」：
+     * 前者应丢掉 hint 走推断；后者应保留 hint 让 {@code CacheIdentity} 拒绝错配。
+     */
+    public static boolean isKnownUnsubtitled(String workKey, long durMs) {
+        if (sDisabled || workKey == null || workKey.isEmpty() || durMs <= 0L) {
+            return false;
+        }
+        try {
+            ensureIndexLoaded();
+            List<Pack> snapshot;
+            synchronized (LOCK) {
+                snapshot = new ArrayList<>(PACKS.values());
+            }
+            boolean hasN = false;
+            boolean hasT = false;
+            for (Pack p : snapshot) {
+                for (NoSubtitleTrack n : p.noSubtitleTracks) {
+                    if (workKey.equals(n.workKey)
+                            && Math.abs(n.durMs - durMs) <= DUR_TOLERANCE_MS) {
+                        hasN = true;
+                    }
+                }
+                for (Track t : p.tracks) {
+                    if (workKey.equals(t.workKey)
+                            && Math.abs(t.durMs - durMs) <= DUR_TOLERANCE_MS) {
+                        hasT = true;
+                    }
+                }
+            }
+            return hasN && !hasT;
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    /**
+     * 【code 1088】换轨时整理作品键 hint：池里对得上 ⇒ 保留；对不上但该键此时长
+     * 「已知无字幕」⇒ 保留（让 decide 拒绝错配）；对不上也不是无字幕证据 ⇒ 当陈旧丢掉。
+     *
+     * <p>纯函数：不碰 IO / 全局状态，单测可钉。
+     */
+    public static String resolveWorkKeyHint(String hint, boolean hintInCandidates,
+                                            boolean hintKnownUnsubtitled) {
+        if (hint == null || hint.isEmpty()) {
+            return null;
+        }
+        if (hintInCandidates) {
+            return hint;
+        }
+        if (hintKnownUnsubtitled) {
+            return hint;
+        }
+        return null;
     }
 
     /**
@@ -563,8 +663,8 @@ public final class ZiptreePrefetch {
      * <ul>
      *   <li>池子没加载 / 一个包都没有 ⇒ <b>true</b>：没有任何证据，不能反过来封死缓存
      *       （否则用户一台没预取过的设备上缓存功能整体失效）；</li>
-     *   <li>任一作品存在「等长但明确无字幕」轨 ⇒ <b>false</b>（最硬的一条：这个时长
-     *       确实跨作品重复，且至少有一条是没字幕的）；</li>
+     *   <li>任一作品包在此时长上「只有无字幕、没有有字幕」⇒ <b>false</b>
+     *       （【code 1088】同包 N+T 并存不再挡）；</li>
      *   <li>该时长在池里出现在 ≥2 个不同作品 ⇒ <b>false</b>（无法认人）；</li>
      *   <li>其余 ⇒ <b>true</b>。</li>
      * </ul>
@@ -584,7 +684,7 @@ public final class ZiptreePrefetch {
             if (snapshot.isEmpty()) {
                 return true;
             }
-            if (hasAnyNoSubtitle(snapshot, durMs)) {
+            if (hasBlockingNoSubtitle(snapshot, durMs)) {
                 LogGate.debug(TAG, " cache gate BLOCK dur=" + durMs + "ms (some prefetched work has"
                         + " unsubtitled track with same duration)");
                 return false;
