@@ -184,7 +184,8 @@ public class DlsiteSoundSubtitleModule extends XposedModule {
         //    下面这段 2.1.4 描述只用**功能性说法**（「按签名形状定位宿主对象」），
         //    绝不写出具体方法名或被移除的类名。
         // 版本核验锚点（**常开、只留这一行**）：详细变更历史已归入「调试日志」开关。
-        XposedCompat.log("[DLsiteSoundFloat] ==== BUILD 2.5.1 / code 1095");
+        XposedCompat.log("[DLsiteSoundFloat] ==== BUILD 2.5.2 / code 1096");
+        LogGate.debug("[DLsiteSoundFloat] ==== BUILD 2.5.2 / code 1096 （【code 1096 —— 修「开启模块后宿主缓存的 .txt 变 0 字节」+ 宿主 2.26.0/2.26.1 入白名单】①根因：宿主的下载进度包装体（混淆类名随宿主版本变化）的 source() 每次调用都新建一个 BufferedSource 却包着同一条底层流；NetworkHook 的「非消费 peek」一发 request(N) 就把字节抽进只有我们看得见的缓冲区，宿主随后自己再 source() 只能读到 0 字节 ⇒ 落盘 0 字节文件、点开空白。真机取证：files/dlsitesound 下 23 个 .txt 里 21 个 0 字节，最早坏件 2026-10-11 正是 build+peek 通道上线那天，仅存 2 个正常件停在 2026-09-22；同目录 1104 mp3 / 405 jpg / 4 png 零 0 字节（媒体闸挡掉从未 peek）；ziptree JSON 同样被 peek 却正常（走幂等 body）。②修法：peek 前加 sourceIsIdempotent 闸 —— 连调两次 source() 比对象身份，不幂等一律不 peek，并打一条常开日志。③HostInfo VERIFIED_VERSION→2.26.1，白名单增 2.26.0 / 2.26.1；依据 _host260_scan / _host261_scan 离线体检：静态闸门 9/9 PASS、反篡改 6/6 MISS。④**真升语义版本号**：2.5.1 已于 2026-12-01 发版（code 1095），本轮 2.5.1→2.5.2 / 1095→1096 / 1211.1。）");
         LogGate.debug("[DLsiteSoundFloat] ==== BUILD 2.5.1 / code 1095 （【code 1095】全屏对齐改为 M3 Expressive 连通分段：外侧半高胶囊、内侧 8dp、段间距 3dp；选中走封面采样色。只升 code：1094→1095 / 1201.8。）");
         LogGate.debug("[DLsiteSoundFloat] ==== BUILD 2.5.1 / code 1094 （【code 1094】①设置弹窗霜面改回 1092 frostChip（去掉黑底）。②全屏对齐迁入全屏设置弹窗，Float 设置页去掉该行；FullscreenScalePrefs 持久。③只升 code：1093→1094 / 1201.7。）");
         LogGate.debug("[DLsiteSoundFloat] ==== BUILD 2.5.1 / code 1093 （【code 1093】①versionName→2.5.1。②设置页全屏字幕显示下加「长按悬浮窗」说明。③设置弹窗深色地板+霜面叠层，不再过透。④非活动缩放>1 restyleAll 后 requestLayout+渐隐重算，修空白。code 1092→1093 / 1201.6。）");

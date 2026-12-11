@@ -4,8 +4,8 @@
 
 > 一个 LSPosed / Xposed 模块，在 DLsiteSound（DLsite 音频 App）的**播放页**上挂一个与播放进度同步的**悬浮字幕窗**；同时支持将字幕镜像到**系统状态栏**（在 SystemUI 进程内注入）。
 
-- 当前版本：**2.5.1**（`DLsiteFloat-2.5.1-code1095-debug.apk`，包名 `io.github.ariinyume.dlsitesoundfloat`）
-- 📦 下载 APK：[Releases · v2.5.1](https://github.com/ariinyume/DLsiteFloat/releases/tag/v2.5.1)
+- 当前版本：**2.5.2**（`DLsiteFloat-2.5.2-code1096-debug.apk`，包名 `io.github.ariinyume.dlsitesoundfloat`）
+- 📦 下载 APK：[Releases · v2.5.2](https://github.com/ariinyume/DLsiteFloat/releases/tag/v2.5.2)
 - ⭐ Xposed 仓库：[DLsiteFloat - DLSiteSound悬浮窗/状态栏字幕模块](https://github.com/Xposed-Modules-Repo/io.github.ariinyume.dlsitesoundfloat)
 
 
