@@ -41,7 +41,7 @@ plugins {
 //                    只是仓库内可读别名 ⇒ 改它**不必重新出包**。
 //                 ⚠️ 2026-10-14 回溯：1013~1017 都构建于 10-14，label 已由 `1008.30`
 //                    回填为 `1014.1`~`1014.5`；10-13 及更早的条目**保留旧值**（历史记录）。
-def appVersionTag = '2.5.1'
+def appVersionTag = '2.5.2'
 // ⚠️ 写成 int 字面量 925（不要写 0925 —— Groovy 可能按八进制/前导零解析）：
 //    versionCode 的**数值**是 925，管理器里显示 925，可读语义看 appVersionCodeLabel。
 // ── 版本履历（code 994 / label 1008.15）──
@@ -788,6 +788,12 @@ def appVersionTag = '2.5.1'
 //   ① 预览面板渐变 alpha + 连续盒式模糊（blurTileInterpolated / lerpArgb）。
 //   ⚠️ 只升 code：versionName / tag 保持 2.4.4，versionCode 1060 → 1061、label 1113.2。
 //
+// 【code 1096 / 2.5.2】修「开启模块后宿主缓存的 .txt 变 0 字节」（NetworkHook source() 幂等闸）
+//   + 宿主 2.26.0 / 2.26.1 入白名单。
+//   ⚠️ **真升语义版本号**：2.5.1 已于 2026-12-01 发版（code 1095），本轮 versionName / tag
+//      2.5.1 → 2.5.2，versionCode 1095 → 1096、label 1211.1。
+//      （⚠️ 别再沿用 2.5.1 —— 那会重演「同一版本号发两次」的旧坑。）
+//
 // 【code 1095 / 2.5.1】全屏对齐改 M3 Expressive 连通分段（外侧胶囊/内侧 8dp，非三独立钮）。
 //   ⚠️ 只升 code：versionName / tag 保持 2.5.1，versionCode 1094 → 1095、label 1201.8。
 //
@@ -890,9 +896,9 @@ def appVersionTag = '2.5.1'
 //   ① 真机 184943：1069 四边 keep 导致竖屏难贴边、横屏左上贴不了。
 //   ② insetL/T=0；insetR/B=EDGE_KEEP。
 //   ⚠️ 只升 code：versionName / tag 保持 2.4.5，versionCode 1069 → 1070、label 1117.4。
-def appVersionCode = 1095
-def appVersionCodeLabel = '1201.8'
-def appVersionName = '2.5.1'
+def appVersionCode = 1096
+def appVersionCodeLabel = '1211.1'
+def appVersionName = '2.5.2'
 
 android {
     namespace 'io.github.ariinyume.dlsitesoundfloat'

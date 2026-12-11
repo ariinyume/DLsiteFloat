@@ -83,6 +83,11 @@ import io.github.ariinyume.dlsitesoundfloat.util.LogGate;
  *       → 只从<b>副本</b>里 {@code readByteArray()}。
  *       ⚠️ {@code clone()} 走的是 okio 的 {@code Buffer.copy()}（反汇编实证：新建段表 + 逐段拷贝 +
  *       标记 SHARED），<b>不是</b> {@code Object.clone()} 的浅拷贝 ⇒ 读副本不会移动原缓冲区的读指针。</li>
+ *   <li>🔴 <b>【code 1096】上面那套只在 {@code source()} 幂等时才安全</b>：宿主的「下载进度包装体」
+ *       每次 {@code source()} 都新建一个 BufferedSource 却包着同一条底层流，我们一旦
+ *       {@code request(N)}，宿主随后就读到 <b>0 字节</b>（真机取证：23 个 .txt 里 21 个是 0 字节，
+ *       最早的坏件与本通道上线同一天）。所以 peek 前必须先过
+ *       {@link #sourceIsIdempotent(Object)} 幂等闸 —— 见该方法头部的完整取证。</li>
  *   <li><b>怎么找类</b>：从存活类名锚点（{@code expo.modules.fetch.NativeResponse} /
  *       RN 网络模块）的<b>方法签名</b>解出响应类；再从响应类的<b>字段类型</b>解出正文类
  *       （五中其四的「响应体特征」阈值）；再从响应类的无参方法解出构建器与 {@code build()}；
@@ -192,6 +197,8 @@ public class NetworkHook {
     private static volatile int sSkipped = 0;
     private static volatile int sPeeked = 0;
     private static volatile boolean sPeekErrLogged = false;
+    /** 【code 1096】已经因为「source() 不幂等」拒过几次（只为第一回打一条常开日志）。 */
+    private static volatile int sNonIdempotent = 0;
 
     /**
      * 【code 1027】真正 peek 过的响应条数 —— 给通道静默自检用（见
@@ -697,6 +704,17 @@ public class NetworkHook {
             // okio 链路没解析出来 ⇒ 只能靠被动通道，不能主动读
             return;
         }
+        // 【code 1096 / 根因闸】source() 不幂等 ⇒ 一律不 peek（见 sourceIsIdempotent）。
+        //   这一闸必须排在去重登记**之前**：不幂等的响应体一旦登记进 sSeenBodies，
+        //   后面就再也没机会重判；而它恰恰是最需要每次都判的那一类。
+        if (!sourceIsIdempotent(body)) {
+            if (sNonIdempotent++ == 0) {
+                XposedCompat.log(TAG + " !! source() NOT idempotent -> peek refused"
+                        + " (host would read an EMPTY body): url=" + url
+                        + " ctype=" + cts + " len=" + len);
+            }
+            return;
+        }
         // ⚠️ 去重表**只登记准备 peek 的**（都是小 JSON）。若在闸门前就登记，
         //    会把这个进程里所有音频/图片的响应体对象长期持有住 ⇒ 内存压力。
         synchronized (sSeenBodies) {
@@ -749,6 +767,62 @@ public class NetworkHook {
         //   选择键与身份键**全是旧作品的**。同一部作品的每条音轨共用同一个作品路径。
         String workKey = urlLc.contains(".json") ? PlaylistKey.workKeyOf(url) : null;
         submit(text, repo, "build.peek", workKey);
+    }
+
+    /**
+     * 【code 1096】{@code body.source()} 是否**幂等**（连着调两次拿到的是同一个对象）。
+     *
+     * <h3>── 为什么这是「能不能 peek」的唯一真判据 ──</h3>
+     * 「非消费 peek」这套手法（{@code source() → request(N) → buffer() → clone() →
+     * readByteArray()}）的安全性，建立在一条**从未被验证过的隐含前提**上：
+     * <b>我们读到的 source 与宿主随后读到的是同一个对象</b>。
+     *
+     * <p>okhttp 的 {@code RealResponseBody} 满足它（{@code source()} 直接返回字段），
+     * 于是我们 {@code request(N)} 填的是**共享缓冲区**，宿主照常读到完整正文 —— 这就是
+     * 此前所有 JSON / ziptree 抓取一直正常的原因。
+     *
+     * <p>但宿主里还有一种**下载进度包装体**（混淆类名随宿主版本变化），它的实现是：
+     * <pre>
+     *   public BufferedSource source() {
+     *       return Okio.buffer(new ForwardingSource(delegate.source()) { ... });  // 每次 new
+     *   }
+     * </pre>
+     * {@code source()} **每次调用都新建一个 BufferedSource**，包着的却是同一个底层流。
+     * 于是我们那一发 {@code request(N)} 把字节从底层流抽进了<b>只有我们看得见</b>的
+     * 新缓冲区；宿主随后自己再 {@code source()}，拿到的包装指向的底层流已经到 EOF
+     * ⇒ <b>宿主读到 0 字节</b>。
+     *
+     * <h3>── 症状与取证（Ari 真机）──</h3>
+     * 「开启模块时缓存下来的文本文件点开空白、关闭模块就正常」。真机验尸：
+     * <ul>
+     *   <li>宿主 {@code files/dlsitesound/} 下 23 个 {@code .txt} 里 <b>21 个是 0 字节</b>，
+     *       最早的坏件是 2026-10-11 —— 正是「build + peek」通道上线的那一天；
+     *       而仅存的 2 个正常件停在 2026-09-22（通道上线之前）。</li>
+     *   <li>同目录 1104 个 mp3 / 405 个 jpg / 4 个 png <b>一个 0 字节都没有</b> ——
+     *       它们被媒体闸挡掉，从没被 peek 过。</li>
+     *   <li>ziptree JSON 同样被 peek，宿主却照常列文件 —— 因为它走的是幂等 body。</li>
+     * </ul>
+     * 三条合起来只有一种解释：<b>peek 把「不幂等 body」的流抽干了</b>。
+     *
+     * <h3>── 判定 ──</h3>
+     * 连调两次 {@code source()} 比较对象身份即可。两种 body 都**不会因为这两次调用
+     * 读到任何字节**（幂等的只是返回字段；不幂等的只是多造一个没人用的包装），
+     * 所以这个判定本身零副作用。取不到 / 抛异常一律按「不幂等」处理 —— 宁可少抓一条，
+     * 也绝不把宿主的响应体抽干。
+     *
+     * @return true = 可以安全 peek；false = 绝不能 peek
+     */
+    private static boolean sourceIsIdempotent(Object body) {
+        try {
+            Object first = Shape.callNoArg(body, sSrcM);
+            if (first == null) {
+                return false;
+            }
+            Object second = Shape.callNoArg(body, sSrcM);
+            return first == second; // 身份比较，不是 equals
+        } catch (Throwable e) {
+            return false;
+        }
     }
 
     /**
