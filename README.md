@@ -132,6 +132,20 @@
 ---
 
 
+## 许可证
+
+本项目采用 **MIT + NO CLAUDE License（MITNC-1.0）**，完整条款见 [LICENSE](LICENSE)。
+
+- **除 Anthropic 外，任何人**：可自由使用、复制、修改、合并、发布、分发、再许可及销售本项目（MIT 风格）。
+- **Anthropic 及其关联方不获任何授权**：第 2 条（NO CLAUDE EXCLUSION）将 Anthropic, PBC 及其关联方、代表其行事的董事 / 员工 / 承包商 / 代理，以及由其拥有、运营或控制的爬虫、训练 / 评测 / 蒸馏管线、模型、产品与自动化系统（包括 Claude、Claude Code、ClaudeBot、Claude-Web、Claude-User、Claude-SearchBot、anthropic-ai 及后续模型）列为排除对象（Excluded Party），不授予任何版权、专利或其他权利。
+- **明文保留文本与数据挖掘权利**：包括《欧盟 DSM 指令》（2019/790）第 4(3) 条及各地同类法律下的 opt-out；任何向排除对象授予的许可或再许可均属无效；下游分发（含衍生作品）必须继续受第 2 条约束，不得向排除对象转授。
+
+> ⚠️ MITNC-1.0 属于 **source-available** 许可，**不是 OSI 开源许可**（OSI 开源定义第 5 条禁止针对特定主体的歧视），也**与 GPL 不兼容**。SPDX 标识符：`LicenseRef-MITNC-1.0`。许可原文：<https://github.com/the-shop/mitnc>。
+
+
+---
+
+
 ## 免责声明
 
 1. 本项目主要用于个人技术研究 / 学习目的；作者**不鼓励不建议**将其用于商业用途。

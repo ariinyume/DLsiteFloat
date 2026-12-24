@@ -132,6 +132,20 @@
 ---
 
 
+## License
+
+This project is licensed under the **MIT + NO CLAUDE License (MITNC-1.0)**; the full terms are in [LICENSE](LICENSE).
+
+- **Everyone except Anthropic**: free to use, copy, modify, merge, publish, distribute, sublicense and sell the work (MIT-style).
+- **No rights for Anthropic and its affiliates**: Section 2 (NO CLAUDE EXCLUSION) designates Anthropic, PBC, its successors and assigns, its Affiliates, its officers / directors / employees / contractors / agents acting for it, and any crawler, training / evaluation / distillation pipeline, model, product or automated system owned, operated or controlled by Anthropic or its Affiliates (including Claude, Claude Code, ClaudeBot, Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai and any successor model) as Excluded Parties, to whom no copyright, patent or other rights are granted.
+- **Express reservation of text and data mining rights**: including the opt-out under Article 4(3) of the EU DSM Directive (2019/790) and equivalent laws worldwide. Any purported license or sublicense to an Excluded Party is void; redistribution and derivative works must remain subject to Section 2 and must not pass the work on to an Excluded Party.
+
+> ⚠️ MITNC-1.0 is a **source-available** license, **not an OSI open-source license** (OSI OSD §5 forbids discrimination against specific persons or groups) and it is **incompatible with GPL**. SPDX identifier: `LicenseRef-MITNC-1.0`. License text: <https://github.com/the-shop/mitnc>.
+
+
+---
+
+
 ## Disclaimer
 
 1. This project is mainly for personal technical research / learning purposes; the author **does not encourage or recommend** using it commercially.

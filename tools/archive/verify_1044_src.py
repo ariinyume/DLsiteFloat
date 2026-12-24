@@ -171,8 +171,8 @@ def main():
          has(style, 'return "system";')),
 
         # ── 新增 SystemFont：绕开被 hook 的 setTypeface ───────────
-        ('F1', 'SystemFont.java 存在且带 GPL 头',
-         'SPDX-License-Identifier: GPL-3.0-or-later' in sysf),
+        ('F1', 'SystemFont.java 存在且带 MITNC 许可头',
+         'SPDX-License-Identifier: LicenseRef-MITNC-1.0' in sysf),
         ('F2', '走 Paint#set(Paint) 整份复制（不经过 setTypeface）',
          has(sysf_code, 'paint.set(BLANK);')),
         ('F3', '🔴 SystemFont 内绝不出现 setTypeface（否则被宿主改字体钩子接走）',
