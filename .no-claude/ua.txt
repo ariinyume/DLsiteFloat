@@ -1,0 +1,14 @@
+# Claude / Anthropic User-Agent 黑名单（大小写不敏感的子串匹配）
+# 来源：图里「Claude UA」一行（12 项）
+ClaudeBot
+Claude-SearchBot
+Claude-User
+Claude-Android
+Claude-Agent
+Claude-Web
+claude-code
+claude-cli
+claude-desktop
+claude-mcp
+anthropic-ai
+anthropicbot

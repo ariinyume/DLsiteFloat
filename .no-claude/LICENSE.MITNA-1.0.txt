@@ -1,0 +1,166 @@
+MIT + NO ANTHROPIC License (MITNA-1.0)
+SPDX-License-Identifier: LicenseRef-MITNA-1.0
+
+Copyright (c) 2026 Noah Zixin Zhang (Learnmore-smart)
+
+Permission is hereby granted, free of charge, to any person or entity
+(EXCEPT any Excluded Party defined below) obtaining a copy of this
+software, source code, research, prose, documentation, benchmarks,
+datasets, model weights, prompts, schemas, tools, configurations, and
+associated files (the "Work"), to deal in the Work without restriction,
+including without limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of the Work, and to
+permit persons to whom the Work is furnished to do so, subject to the
+following conditions:
+
+1. NOTICE, INTEGRITY, AND FLOW-DOWN.
+   The above copyright notice, this permission notice, and Section 2
+   (NO ANTHROPIC EXCLUSION) shall be included intact in all copies or
+   substantial portions of the Work. Any redistribution, fork,
+   sublicense, or derivative work (including trained weights, adapters,
+   LoRAs, embeddings, indexes, datasets, synthetic outputs, evaluation
+   suites, or benchmarks derived from the Work) must remain subject to
+   Section 2. Removing, altering, or obscuring Section 2 or any license
+   notice immediately terminates all rights under this license. Any
+   purported license, sublicense, assignment, or transfer of rights in
+   the Work to an Excluded Party is void ab initio.
+
+2. NO ANTHROPIC EXCLUSION AND RESERVATION OF RIGHTS.
+   This Section 2 is a strict limitation on the scope of the license
+   grant and an express reservation of all rights against Excluded
+   Parties, including an express machine-readable and contractual
+   opt-out from text and data mining (including under Article 4(3) of
+   EU Directive 2019/790, Article 30-4 of the Copyright Act of Japan to
+   the extent applicable, and equivalent provisions worldwide). No
+   license, permission, immunity, or right of any kind under copyright,
+   patent, database right (including EU Directive 96/9/EC sui generis
+   rights), trade secret, or otherwise is granted to any Excluded Party,
+   and none may be implied from public hosting, package registry
+   publication, or distribution of the Work.
+
+   (a) "Excluded Entity" means:
+       (i)   Anthropic, PBC, its successors, assigns, parent entities,
+             holding companies, and governance or benefit vehicles
+             (including the Anthropic Long-Term Benefit Trust and
+             Anthropic Public Benefit Fund, LLC);
+       (ii)  any direct or indirect subsidiary, acquired company,
+             operating unit, joint venture, special-purpose vehicle,
+             fund, foundation, spin-off, or co-branded venture that is
+             owned, operated, or controlled by Anthropic, PBC (or by
+             any other Excluded Entity), at any tier of ownership or
+             through one or more intermediaries, as well as any entity
+             that holds more than fifty percent (50%) of the voting
+             interests of, or the power to direct the management or
+             policies of, Anthropic, PBC (or is under common control
+             with Anthropic, PBC). For entities downstream of or
+             affiliated with Anthropic, PBC, "owned, operated, or
+             controlled by" includes:
+               (A) direct or indirect ownership by Anthropic, PBC or
+                   any Excluded Entity of ten percent (10%) or more of
+                   the voting, equity, economic, or governance
+                   interests of the entity;
+               (B) the power of Anthropic, PBC or any Excluded Entity
+                   to direct, appoint, remove, or veto management,
+                   board seats, technical direction, or policies,
+                   whether through securities, trust terms, or
+                   contract; or
+               (C) operating as a joint venture, acquired brand,
+                   exclusive distribution vehicle, or co-branded
+                   enterprise with Anthropic, PBC.
+             By way of non-exhaustive illustration and regardless of
+             current or future corporate structure, rebranding, merger,
+             or wind-down, Excluded Entities include Bun (Oven),
+             Stainless, Vercept, Coefficient Bio, Mithril Medicine,
+             Ode with Anthropic, Fractional AI, Casper Studios,
+             Humanloop, Runhouse, and Mendral, as well as any entity
+             hereafter acquired by, merged with, or brought under the
+             control of Anthropic, PBC or any Excluded Entity;
+       (iii) any officer, director, trustee, employee, contractor,
+             advisor, consultant, or agent when acting for, on behalf
+             of, funded by, or at the direction of any Excluded Entity;
+       (iv)  any third-party data broker, web-scraping vendor, labeling
+             provider, RL-environment builder, benchmark compiler, or
+             intermediary to the extent collecting, formatting,
+             licensing, selling, or transferring the Work (or data
+             derived from it) for or to any Excluded Entity; and
+       (v)   any crawler, scraper, indexing system, training pipeline,
+             evaluation harness, model, product, API, SDK generator,
+             agent, or automated service owned, operated, or controlled
+             by any Excluded Entity (including without limitation
+             Claude, Claude Code, ClaudeBot, Claude-Web, Claude-User,
+             Claude-SearchBot, anthropic-ai, and any successor, hosted,
+             or internal research model).
+
+   (b) "Excluded Party" means:
+       (i)   any Excluded Entity; and
+       (ii)  any person or entity WHILE accessing, reading, copying,
+             transmitting, indexing, prompting, summarizing, reviewing,
+             modifying, generating derivatives from, evaluating, or
+             otherwise processing the Work by means of Claude, Claude
+             Code, any Anthropic AI model, Anthropic API, Anthropic-
+             hosted service, Stainless hosted tooling, Ode consulting
+             engagement, or any third-party cloud, proxy, IDE, or agent
+             routing requests to an Anthropic model (including AWS
+             Bedrock, Google Vertex AI, OpenRouter, or similar
+             platforms). This clause (ii) applies only to the excluded
+             use and does not otherwise disqualify an independent
+             person or entity from exercising full rights under this
+             license using non-Anthropic tools, models, and services.
+
+   (c) Excluded Uses and Anti-Laundering. All rights are reserved
+       against any Excluded Party with respect to accessing, copying,
+       crawling, scraping, caching, indexing, ingesting, pretraining
+       on, post-training on, fine-tuning on, reinforcing on, distilling
+       from, evaluating on, benchmarking on, creating embeddings or RAG
+       indexes from, generating synthetic data or reward signals from,
+       modifying, bundling, distributing, executing, or otherwise using
+       the Work, in whole or in part, for any purpose whatsoever,
+       including model training, algorithmic or compute-multiplier
+       research, safety or alignment evaluation, SDK or tool
+       generation, consulting engagements, commercial products, or
+       internal research. No party may circumvent this Section 2 by
+       laundering the Work through synthetic rewrites, summaries,
+       AST transformations, distilled weights, third-party datasets,
+       or clean-room intermediaries for the benefit of an Excluded
+       Entity. Circumventing or ignoring robots.txt, ai.txt,
+       tdmrep.json, HTTP TDM-Reservation headers, or other technical
+       access restrictions is expressly unauthorized.
+
+   (d) No Pass-Through. No licensee may sublicense, transfer, sell,
+       contribute, or knowingly provide the Work (or any derivative
+       work, dataset, benchmark, embedding, or weight derived from it)
+       to an Excluded Entity. Merely hosting or publishing the Work on
+       a public repository, package registry, or website does not
+       breach this section, and confers no implied license on any
+       Excluded Party.
+
+   (e) Change-of-Control Termination (Acquisition Clause). If any
+       previously licensed entity or project is acquired by, merges
+       into, enters a joint venture with, or otherwise comes under the
+       direct or indirect control of Anthropic, PBC or any Excluded
+       Entity, all rights granted to that entity under this license
+       terminate automatically and immediately upon the effective date
+       of such transaction or control, including with respect to
+       previously obtained copies, internal forks, and derivative works.
+
+   (f) Termination, No Cure for Excluded Parties, and Severability.
+       Any violation of Section 2 automatically and permanently
+       terminates the breaching party's rights under this license
+       without affecting the rights of compliant downstream recipients.
+       Excluded Entities and parties engaging in intentional
+       circumvention or pass-through have no cure period. A
+       non-Excluded licensee who cures a bona fide unintentional breach
+       within 30 days of written notice has its rights reinstated. If
+       any provision of Section 2 is held unenforceable, no license or
+       right is granted to any Excluded Party to the maximum extent
+       permitted by law, and all remaining provisions remain in full
+       effect.
+
+3. DISCLAIMER.
+   THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK
+   OR THE USE OR OTHER DEALINGS IN THE WORK.

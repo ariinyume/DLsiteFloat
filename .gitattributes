@@ -40,3 +40,11 @@ docs/*.md  text eol=lf
 #   疑似历史上某次以 CRLF 入库后一直沿用），导致每次改它 `git diff` 都显示整文件重写。
 #   显式钉 LF 后，diff 只显示真实新增。
 CHANGELOG.md text eol=lf
+
+# no-claude 屏蔽物料与客户端配置：入库与工作区都保持 LF
+#   .sh / .nft / .conf 吃到 CRLF 会在 Linux 端报 bad interpreter 或解析失败
+.no-claude/* text eol=lf
+.no-claude/**/* text eol=lf
+.claude/settings.json text eol=lf
+.claudeignore text eol=lf
+CLAUDE.md text eol=lf

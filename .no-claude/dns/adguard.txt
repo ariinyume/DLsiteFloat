@@ -1,0 +1,20 @@
+# anthropic-dns-blocklist (core tier) - 18 domains
+# https://github.com/Learnmore-smart/anthropic-dns-blocklist
+||a-cdn.anthropic.com^
+||anthropic.ai^
+||anthropic.com^
+||api.anthropic.com^
+||assets.anthropic.com^
+||clau.de^
+||claude.ai^
+||claude.com^
+||claude.dev^
+||claude.googleapis.com^
+||console.anthropic.com^
+||docs.anthropic.com^
+||platform.claude.com^
+||sentry.anthropic.com^
+||servd-anthropic-website.b-cdn.net^
+||statsig.anthropic.com^
+||status.anthropic.com^
+||support.claude.com^

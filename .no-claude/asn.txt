@@ -1,0 +1,7 @@
+# Anthropic ASN 黑名单（Cloudflare WAF 里写 ip.geoip.asnum eq <数字>）
+# 来源：图里「Claude ASN」一行 + anthropic-firewall cloudflare-waf.txt
+AS4167
+AS60808
+AS399358
+AS400243
+AS401551
