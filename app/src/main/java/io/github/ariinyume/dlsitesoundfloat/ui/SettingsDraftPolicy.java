@@ -129,6 +129,7 @@ public final class SettingsDraftPolicy {
                 || draft.subtitleCacheEnabled != saved.subtitleCacheEnabled
                 || draft.experimentalEnabled != saved.experimentalEnabled
                 || draft.fullscreenSubtitleEnabled != saved.fullscreenSubtitleEnabled
+                || draft.subtitleClickSeekEnabled != saved.subtitleClickSeekEnabled
                 || !eq(draft.fullscreenTextAlign, saved.fullscreenTextAlign)) {
             n++;
         }

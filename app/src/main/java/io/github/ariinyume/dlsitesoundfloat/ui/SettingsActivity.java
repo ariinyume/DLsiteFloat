@@ -608,6 +608,8 @@ public class SettingsActivity extends AppCompatActivity implements SettingsHost 
     private SwitchRow mRowSubtitleCache;
     /** 实验性：「全屏字幕显示」子开关。 */
     private SwitchRow mRowFullscreenSubtitle;
+    /** 实验性：「点击字幕行跳转进度」子开关。 */
+    private SwitchRow mRowSubtitleClickSeek;
     /**
      * 【code 1007】「字幕缓存」占用读数（{@code 已缓存 N 轨 · 占用 X MB / 256 MB}）。
      *
@@ -3053,6 +3055,8 @@ public class SettingsActivity extends AppCompatActivity implements SettingsHost 
         // 【code 1016】总开关下方原有一段说明小字，Ari 要求**整段删除**（需求 2）——
         //   于是这里直接从开关行接到卡内子功能，中间不再有任何文字。
         buildFullscreenSubtitleRows(parent);
+        mRowSubtitleClickSeek = addSwitchRow(parent, Strings.SUBTITLE_CLICK_SEEK,
+                this::onSubtitleClickSeekToggled);
         // 卡内子功能：「字幕缓存」整组（code 1007 起原本挂在「其他」卡片里）。
         buildSubtitleCacheRow(parent);
         // 本卡最后一行是「清除…字幕」那排按钮所在的那个容器 —— 与其余卡片同一套底部收敛。
@@ -3074,6 +3078,11 @@ public class SettingsActivity extends AppCompatActivity implements SettingsHost 
 
     private void onFullscreenSubtitleToggled(boolean enabled) {
         mDraft.fullscreenSubtitleEnabled = enabled;
+        markDirty();
+    }
+
+    private void onSubtitleClickSeekToggled(boolean enabled) {
+        mDraft.subtitleClickSeekEnabled = enabled;
         markDirty();
     }
 
@@ -3125,6 +3134,8 @@ public class SettingsActivity extends AppCompatActivity implements SettingsHost 
                 enabled, mDraft.subtitleCacheEnabled);
         mDraft.fullscreenSubtitleEnabled = SettingsExperimentalLogic
                 .fullscreenEnabledAfterMasterToggle(enabled, mDraft.fullscreenSubtitleEnabled);
+        mDraft.subtitleClickSeekEnabled = SettingsExperimentalLogic
+                .clickSeekEnabledAfterMasterToggle(enabled, mDraft.subtitleClickSeekEnabled);
         applyExperimentalChildEnabled(
                 SettingsExperimentalLogic.childControlsEnabled(enabled));
         applyExperimentalVisibility();
@@ -3154,6 +3165,13 @@ public class SettingsActivity extends AppCompatActivity implements SettingsHost 
                     mRowFullscreenSubtitle.sw.setChecked(mDraft.fullscreenSubtitleEnabled);
                 }
             }
+            if (mRowSubtitleClickSeek != null) {
+                if (!enabled) {
+                    mRowSubtitleClickSeek.sw.setChecked(false);
+                } else {
+                    mRowSubtitleClickSeek.sw.setChecked(mDraft.subtitleClickSeekEnabled);
+                }
+            }
         } finally {
             mSyncing = false;
         }
@@ -3167,6 +3185,12 @@ public class SettingsActivity extends AppCompatActivity implements SettingsHost 
             mRowFullscreenSubtitle.sw.setEnabled(enabled);
             if (mRowFullscreenSubtitle.root != null) {
                 mRowFullscreenSubtitle.root.setAlpha(enabled ? 1f : 0.45f);
+            }
+        }
+        if (mRowSubtitleClickSeek != null) {
+            mRowSubtitleClickSeek.sw.setEnabled(enabled);
+            if (mRowSubtitleClickSeek.root != null) {
+                mRowSubtitleClickSeek.root.setAlpha(enabled ? 1f : 0.45f);
             }
         }
         applyFullscreenAlignVisibility();
@@ -4538,6 +4562,7 @@ public class SettingsActivity extends AppCompatActivity implements SettingsHost 
             //   它来自宿主广播，由 applyCacheStats 单独负责）
             setSwitch(mRowSubtitleCache, mDraft.subtitleCacheEnabled);
             setSwitch(mRowFullscreenSubtitle, mDraft.fullscreenSubtitleEnabled);
+            setSwitch(mRowSubtitleClickSeek, mDraft.subtitleClickSeekEnabled);
             // 【code 1094】全屏对齐已迁到全屏页弹窗
             // 【2.2.9】液态玻璃开关
             setSwitch(mRowLiquidGlass, mDraft.liquidGlass);
@@ -5106,6 +5131,9 @@ public class SettingsActivity extends AppCompatActivity implements SettingsHost 
         if (label == Strings.FULLSCREEN_SUBTITLE) {
             return R.drawable.ic_ui_fullscreen;
         }
+        if (label == Strings.SUBTITLE_CLICK_SEEK) {
+            return R.drawable.ic_ui_tap;
+        }
         if (label == Strings.FULLSCREEN_ALIGN) {
             return R.drawable.ic_ui_fullscreen_align;
         }
@@ -5142,6 +5170,9 @@ public class SettingsActivity extends AppCompatActivity implements SettingsHost 
         // 【code 1093】全屏字幕入口说明。
         if (label == Strings.FULLSCREEN_SUBTITLE) {
             return Strings.FULLSCREEN_SUBTITLE_HINT;
+        }
+        if (label == Strings.SUBTITLE_CLICK_SEEK) {
+            return Strings.SUBTITLE_CLICK_SEEK_HINT;
         }
         return null;
     }

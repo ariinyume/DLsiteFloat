@@ -134,6 +134,9 @@ public class PlayerPositionHook {
     private static volatile long sPollIntervalMs = POLL_INTERVAL_MS;
     private static volatile long sLastPollLogMs = 0L;
     private static volatile int sPollTicks = 0;
+    /** 主动补采需要的上下文（hook() 时已有，只在主线程 Handler 上消费）。 */
+    private static volatile ClassLoader sPollClassLoader;
+    private static volatile SubtitleRepository sPollRepo;
 
     /** 最近一次「状态 Map 里有有效进度」的时刻（用于判断是否该停轮询）。 */
     private static volatile long sLastRealSampleMs = 0L;
@@ -189,6 +192,8 @@ public class PlayerPositionHook {
     private static volatile boolean sKeysChecked = false;
 
     public static void hook(ClassLoader cl, SubtitleRepository repo) {
+        sPollClassLoader = cl;
+        sPollRepo = repo;
         // 老采集点仍尝试挂（未混淆的老宿主上有效）；混淆宿主上会静默失败，无副作用。
         hookExoLegacy(cl);
         // 新采集点：expo-audio 状态 Map（抗混淆，主力）
@@ -358,8 +363,10 @@ public class PlayerPositionHook {
         Object ct = m.get("currentTime");
         long ms = Shape.secondsToMillisOrMinus1(Shape.normalize(ct));
         if (ms >= 0) {
+            // 只有过了权威门的实例才有资格成为 seek 目标。
+            PlayerSeekBridge.onAuthoritativeSample(inst);
             long sec = ms / 1000L;
-            if (sec != sLastFedSec) {
+            if (sec != sLastFedSec || repo.hasActiveSeekAnchor()) {
                 sLastFedSec = sec;
                 sLastRealSampleMs = SystemClock.uptimeMillis();
                 SubtitleRepository.getInstance().setPlaybackPositionMs(ms);
@@ -599,6 +606,37 @@ public class PlayerPositionHook {
                 }
             } catch (Throwable ignored) {
             }
+        }
+    }
+
+    /**
+     * 一次用户 seek 后主动多采几拍。
+     *
+     * <p>兜底轮询是 1s 一次，足够字幕跟随但不适合点击反馈；刚发完 seek 时宿主状态可能
+     * 还没落定，所以用一小串逐步拉长的补采（合计约 1s）覆盖它，后续仍交回普通轮询。
+     * 不降低常驻轮询频率，也不引入持续定时器。
+     */
+    public static void requestFreshSamples() {
+        final ClassLoader cl = sPollClassLoader;
+        final SubtitleRepository repo = sPollRepo;
+        if (cl == null || repo == null) {
+            return;
+        }
+        final android.os.Handler h = pollHandler();
+        if (h == null) {
+            return;
+        }
+        final long[] delays = {0L, 80L, 220L, 500L, 1000L};
+        for (long delay : delays) {
+            h.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        pollOnce(cl, repo);
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }, delay);
         }
     }
 

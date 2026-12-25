@@ -46,6 +46,7 @@ import io.github.ariinyume.dlsitesoundfloat.config.RemoteConfig;
 import io.github.ariinyume.dlsitesoundfloat.config.SubtitleConfig;
 import io.github.ariinyume.dlsitesoundfloat.data.SubtitleCue;
 import io.github.ariinyume.dlsitesoundfloat.data.SubtitleRepository;
+import io.github.ariinyume.dlsitesoundfloat.hook.SubtitleSeekController;
 import io.github.ariinyume.dlsitesoundfloat.ui.Strings;
 import io.github.ariinyume.dlsitesoundfloat.ui.UiLang;
 import io.github.ariinyume.dlsitesoundfloat.util.CoverAmbientLogic;
@@ -690,6 +691,8 @@ public class FullscreenSubtitleView extends FrameLayout {
             LinearLayout block = new LinearLayout(getContext());
             block.setOrientation(LinearLayout.VERTICAL);
             block.setTag(i);
+            final int clickCueIndex = i;
+            block.setOnClickListener(v -> SubtitleSeekController.requestCue(clickCueIndex));
             List<String> subs = cue.subtitles;
             if (subs == null || subs.isEmpty()) {
                 continue;

@@ -259,8 +259,9 @@ public class GoldenVectorTest {
         assertFalse(HostInfo.versionAtLeast("", 2, 22, 1));
         assertFalse(HostInfo.versionAtLeast(null, 2, 22, 1));
 
-        // 【code 1096】2.26.1 已入白名单最新位；布局闸仍是 ≥2.22.1。
-        assertEquals("2.26.1", HostInfo.VERIFIED_VERSION);
+        // 2.26.2 已入白名单最新位；布局闸仍是 ≥2.22.1。
+        assertEquals("2.26.2", HostInfo.VERIFIED_VERSION);
+        assertTrue(HostInfo.versionAtLeast("2.26.2", 2, 22, 1));
         assertTrue(HostInfo.versionAtLeast("2.26.1", 2, 22, 1));
         assertTrue(HostInfo.versionAtLeast("2.26.0", 2, 22, 1));
         assertTrue(HostInfo.versionAtLeast("2.25.0", 2, 22, 1));

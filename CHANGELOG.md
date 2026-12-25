@@ -5346,6 +5346,16 @@ versionName / tag 2.4.4、versionCode 1047 → 1048、label 1029.1 → 1104.1。
 - **delta 交叉**：2.24.0 无新原生模块 / 无 RN 大版本；期間限定無料不影响字幕 JSON 正文判定；字体迁 `res/font` 属 MoriMod 面。
 - 口径：只升 code —— versionName / tag 保持 2.4.6，versionCode 1076 → 1077、label 1120.3。
 
+### 1225.1 code 1096 → 1097 / versionName 2.5.2 → **2.5.3**：点击字幕行跳转播放进度 + 宿主 2.26.2
+
+- **字幕点击 seek（实验性、默认关）**：新增 `subtitle_click_seek_enabled`；点全屏或悬浮窗里的非当前字幕行，跳到该句起点。
+  只在宿主播放器 READY（含暂停）时生效，播放 / 暂停意图保持不变；当前行、滚动、拖动不触发。
+- **宿主写入口**：沿用宿主 `seekTo(seconds)` 的 ExoPlayer 包装对象原生 seek 路径，只使用通过权威门的活跃播放器；
+  找不到入口或调用失败则不改字幕高亮。新增 `AdapterHealth.SEEK` 运行时能力项。
+- **宿主 2.26.2**：静态闸门 9/9 PASS、反篡改 6/6 MISS；真机 `SEEK=HIT`、悬浮窗 / 全屏、向前 / 向后 / 暂停中均验证。
+  `HostInfo.VERIFIED_VERSION` → `2.26.2`，保留 2.26.1。
+- 口径：升语义版本 —— versionName / tag **2.5.3**，versionCode 1096 → **1097**、label **1225.1**。
+
 ### 1211.1 code 1095 → 1096 / versionName 2.5.1 → **2.5.2**：修复宿主缓存文本文件变 0 字节 + 宿主 2.26.x
 
 - **现象**：开启模块后，宿主下载的 `.txt` 缓存点开空白；关闭模块即正常。

@@ -220,6 +220,9 @@ public final class SubtitleConfig {
      */
     public static final String K_FULLSCREEN_SUBTITLE_ENABLED = "fullscreen_subtitle_enabled";
 
+    /** 「点击字幕行跳转播放进度」实验性子开关（默认关）。 */
+    public static final String K_SUBTITLE_CLICK_SEEK_ENABLED = "subtitle_click_seek_enabled";
+
     /**
      * 「全屏字幕对齐」（仅全屏壳；取值同 {@link #ALIGN_LEFT}/{@link #ALIGN_CENTER}/{@link #ALIGN_RIGHT}）。
      * 默认左对齐；不改写悬浮窗的 {@link #K_TEXT_ALIGN}。
@@ -450,6 +453,9 @@ public final class SubtitleConfig {
      */
     public boolean fullscreenSubtitleEnabled = false;
 
+    /** 点非当前字幕行跳到该 cue 起点（实验性，默认关）。 */
+    public boolean subtitleClickSeekEnabled = false;
+
     /**
      * 全屏字幕对齐（默认左对齐）。语义见 {@link #K_FULLSCREEN_TEXT_ALIGN}。
      */
@@ -509,6 +515,7 @@ public final class SubtitleConfig {
         c.subtitleCacheEnabled = subtitleCacheEnabled;
         c.experimentalEnabled = experimentalEnabled;
         c.fullscreenSubtitleEnabled = fullscreenSubtitleEnabled;
+        c.subtitleClickSeekEnabled = subtitleClickSeekEnabled;
         c.fullscreenTextAlign = fullscreenTextAlign;
         c.subtitleFontFollowSystem = subtitleFontFollowSystem;
         c.subtitleBold = subtitleBold;
@@ -548,6 +555,7 @@ public final class SubtitleConfig {
                 && subtitleCacheEnabled == o.subtitleCacheEnabled
                 && experimentalEnabled == o.experimentalEnabled
                 && fullscreenSubtitleEnabled == o.fullscreenSubtitleEnabled
+                && subtitleClickSeekEnabled == o.subtitleClickSeekEnabled
                 && eq(fullscreenTextAlign, o.fullscreenTextAlign)
                 && subtitleFontFollowSystem == o.subtitleFontFollowSystem
                 && subtitleBold == o.subtitleBold
@@ -602,6 +610,7 @@ public final class SubtitleConfig {
         if (!experimentalEnabled) {
             subtitleCacheEnabled = false;
             fullscreenSubtitleEnabled = false;
+            subtitleClickSeekEnabled = false;
         }
     }
 
@@ -666,6 +675,7 @@ public final class SubtitleConfig {
             o.put(K_SUBTITLE_CACHE_ENABLED, subtitleCacheEnabled);
             o.put(K_EXPERIMENTAL_ENABLED, experimentalEnabled);
             o.put(K_FULLSCREEN_SUBTITLE_ENABLED, fullscreenSubtitleEnabled);
+            o.put(K_SUBTITLE_CLICK_SEEK_ENABLED, subtitleClickSeekEnabled);
             o.put(K_FULLSCREEN_TEXT_ALIGN, fullscreenTextAlign);
             o.put(K_SUBTITLE_FONT_FOLLOW_SYSTEM, subtitleFontFollowSystem);
             o.put(K_SUBTITLE_BOLD, subtitleBold);
@@ -720,6 +730,8 @@ public final class SubtitleConfig {
         c.experimentalEnabled = o.optBoolean(K_EXPERIMENTAL_ENABLED, c.experimentalEnabled);
         c.fullscreenSubtitleEnabled = o.optBoolean(K_FULLSCREEN_SUBTITLE_ENABLED,
                 c.fullscreenSubtitleEnabled);
+        c.subtitleClickSeekEnabled = o.optBoolean(K_SUBTITLE_CLICK_SEEK_ENABLED,
+                c.subtitleClickSeekEnabled);
         c.fullscreenTextAlign = o.optString(K_FULLSCREEN_TEXT_ALIGN, c.fullscreenTextAlign);
         c.subtitleFontFollowSystem = o.optBoolean(K_SUBTITLE_FONT_FOLLOW_SYSTEM,
                 c.subtitleFontFollowSystem);
@@ -765,6 +777,7 @@ public final class SubtitleConfig {
         e.putBoolean(K_SUBTITLE_CACHE_ENABLED, subtitleCacheEnabled);
         e.putBoolean(K_EXPERIMENTAL_ENABLED, experimentalEnabled);
         e.putBoolean(K_FULLSCREEN_SUBTITLE_ENABLED, fullscreenSubtitleEnabled);
+        e.putBoolean(K_SUBTITLE_CLICK_SEEK_ENABLED, subtitleClickSeekEnabled);
         e.putString(K_FULLSCREEN_TEXT_ALIGN, fullscreenTextAlign);
         e.putBoolean(K_SUBTITLE_FONT_FOLLOW_SYSTEM, subtitleFontFollowSystem);
         e.putBoolean(K_SUBTITLE_BOLD, subtitleBold);
@@ -810,6 +823,8 @@ public final class SubtitleConfig {
         c.experimentalEnabled = p.getBoolean(K_EXPERIMENTAL_ENABLED, c.experimentalEnabled);
         c.fullscreenSubtitleEnabled = p.getBoolean(K_FULLSCREEN_SUBTITLE_ENABLED,
                 c.fullscreenSubtitleEnabled);
+        c.subtitleClickSeekEnabled = p.getBoolean(K_SUBTITLE_CLICK_SEEK_ENABLED,
+                c.subtitleClickSeekEnabled);
         c.fullscreenTextAlign = p.getString(K_FULLSCREEN_TEXT_ALIGN, c.fullscreenTextAlign);
         c.subtitleFontFollowSystem = p.getBoolean(K_SUBTITLE_FONT_FOLLOW_SYSTEM,
                 c.subtitleFontFollowSystem);
@@ -888,6 +903,7 @@ public final class SubtitleConfig {
                 + " fontFollowSystem=" + subtitleFontFollowSystem
                 + " bold=" + subtitleBold
                 + " fullscreen=" + fullscreenSubtitleEnabled
+                + " clickSeek=" + subtitleClickSeekEnabled
                 + "/" + fullscreenTextAlign
                 + " experimental=" + experimentalEnabled;
     }

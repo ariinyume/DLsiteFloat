@@ -106,6 +106,12 @@ public final class SettingsExperimentalLogic {
         return masterEnabled && currentFullscreenEnabled;
     }
 
+    /** 总闸切换后「点击字幕行跳转进度」的草稿值（口径同缓存子开关）。 */
+    public static boolean clickSeekEnabledAfterMasterToggle(boolean masterEnabled,
+            boolean currentClickSeekEnabled) {
+        return masterEnabled && currentClickSeekEnabled;
+    }
+
     /** 全屏对齐行是否显示：总闸开且全屏子开关开。 */
     public static boolean shouldShowFullscreenAlign(boolean masterEnabled,
             boolean fullscreenEnabled) {

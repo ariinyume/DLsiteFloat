@@ -4,8 +4,8 @@
 
 > 一個 LSPosed / Xposed 模組，在 DLsiteSound（DLsite 音訊 App）的**播放頁**上掛一個與播放進度同步的**懸浮字幕窗**；同時支援將字幕鏡像到**系統狀態欄**（在 SystemUI 程序內注入）。
 
-- 目前版本：**2.5.2**（`DLsiteFloat-2.5.2-code1096-debug.apk`，套件名稱 `io.github.ariinyume.dlsitesoundfloat`）
-- 📦 下載 APK：[Releases · v2.5.2](https://github.com/ariinyume/DLsiteFloat/releases/tag/v2.5.2)
+- 目前版本：**2.5.3**（`DLsiteFloat-2.5.3-code1097-debug.apk`，套件名稱 `io.github.ariinyume.dlsitesoundfloat`）
+- 📦 下載 APK：[Releases · v2.5.3](https://github.com/ariinyume/DLsiteFloat/releases/tag/v2.5.3)
 - ⭐ Xposed 倉庫：[DLsiteFloat - DLsiteSound 懸浮窗/狀態欄字幕模組](https://github.com/Xposed-Modules-Repo/io.github.ariinyume.dlsitesoundfloat)
 
 
@@ -62,6 +62,7 @@
   - **字幕快取**：支援快取/播放音軌時自動擷取字幕檔案，包含「字幕離線快取」與「字幕預取」兩個子功能，支援網路不佳時字幕顯示。**每一行讀數的口徑、歸零時機與常見誤讀**見 [docs/字幕缓存读数说明.md](docs/字幕缓存读数说明.md)。換軌時保持**雲端字幕優先**策略。
     - ⚠️ **升級後可能看到快取「清零」一次**：模組升級若改動了快取格式，舊快取會**整批作廢重建**，把作品重新播一遍就會回來。
   - **全螢幕字幕顯示**：開啟後，**長按**播放頁「懸浮窗」膠囊可進入全螢幕字幕層（無字幕時不可用）。封面取色模糊背景，右上角設定相關字形調整（主字幕放大 / 非活動行縮放 / 對齊）僅全螢幕生效並可記住，其他字形基本沿用懸浮窗樣式。
+  - **點擊字幕列跳轉進度**（預設關）：開啟後，點懸浮窗或全螢幕裡的非目前字幕列，會把播放位置跳到該句開頭。播放中繼續播放，暫停時仍保持暫停；僅宿主播放器就緒時有效。
 
 - **依播放進度對齊字幕**：以播放器（`ExoPlayer` / expo 音訊）真實播放進度為主軸對齊字幕行。
 
@@ -98,7 +99,7 @@
 
 ## 測試環境
 
-- 軟體版本：DLsiteSound **2.25.0**（已驗證白名單另含 2.22.0 - 2.24.1）
+- 軟體版本：DLsiteSound **2.26.2**（已驗證白名單另含 2.22.0 - 2.26.1）
 
 - 裝置： 一加 15 ColorOS 17
 

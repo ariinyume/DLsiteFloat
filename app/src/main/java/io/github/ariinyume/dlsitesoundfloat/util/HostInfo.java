@@ -70,9 +70,12 @@ public final class HostInfo {
      *   <li>【code 1096 / 2.5.2】→ **2.26.1**：离线体检（{@code _host261_scan}）静态闸门 9/9 PASS、
      *       反篡改 6/6 MISS；2.26.0 同法体检（{@code _host260_scan}）亦全过，两版一并入列。
      *       2.25.0 留在白名单。</li>
+     *   <li>【code 1097】→ **2.26.2**：离线体检（{@code _host262_scan}）静态闸门 9/9 PASS、
+     *       反篡改 6/6 MISS；真机 AdapterHealth 8/8（新增 SEEK=HIT），悬浮窗全屏
+     *       向后 / 向前 / 暂停中 seek 均已验证。2.26.1 留在白名单。</li>
      * </ul>
      */
-    public static final String VERIFIED_VERSION = "2.26.1";
+    public static final String VERIFIED_VERSION = "2.26.2";
 
     /**
      * 已验证白名单（精确匹配）。宿主每发一版都要重新做一次离线体检才可入列 ——
@@ -80,7 +83,7 @@ public final class HostInfo {
      */
     private static final String[] VERIFIED_SET = {
             "2.22.0", "2.22.1", "2.23.0", "2.23.1", "2.24.0", "2.24.1", "2.25.0", "2.26.0",
-            VERIFIED_VERSION
+            "2.26.1", VERIFIED_VERSION
     };
 
     private static final String PREFS = "dlsitefloat_host";

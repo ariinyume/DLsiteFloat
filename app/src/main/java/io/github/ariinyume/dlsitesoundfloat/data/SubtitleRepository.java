@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import io.github.ariinyume.dlsitesoundfloat.config.RemoteConfig;
+import io.github.ariinyume.dlsitesoundfloat.config.SubtitleConfig;
 import io.github.ariinyume.dlsitesoundfloat.hook.AdapterHealth;
 import io.github.ariinyume.dlsitesoundfloat.util.LineSource;
 import io.github.ariinyume.dlsitesoundfloat.util.XposedCompat;
@@ -522,6 +523,14 @@ public class SubtitleRepository implements LineSource {
     private int currentCueIndex = -1;
     /** 上次做时间轴查找时所在的「秒」，同秒内不重复计算。 */
     private int lastScannedSecond = Integer.MIN_VALUE;
+    /**
+     * 点击 seek 成功后的短时目标锚：宿主在整秒边界 / 重叠 cue 上可能仍按旧规则选出
+     * 另一句，这里先让用户点到的那一句成为当前行，直到真实样本进入它或锚过期。
+     * 持有 cue 引用，列表被换掉时天然失配。
+     */
+    private int seekAnchorIndex = -1;
+    private SubtitleCue seekAnchorCue;
+    private long seekAnchorUntilMs;
 
     private final List<Runnable> observers = new ArrayList<>();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -616,7 +625,7 @@ public class SubtitleRepository implements LineSource {
                 return; // 换轨待确认期间不参与定位（避免用旧字幕匹配新音轨的 0 秒）
             }
             int sec = (int) Math.floor(ms / 1000.0);
-            if (sec == lastScannedSecond && currentCueIndex >= 0) {
+            if (sec == lastScannedSecond && currentCueIndex >= 0 && seekAnchorCue == null) {
                 return; // 同一秒内且已有命中，无需重算
             }
             lastScannedSecond = sec;
@@ -625,6 +634,9 @@ public class SubtitleRepository implements LineSource {
             if (idx >= 0 && idx != currentCueIndex) {
                 currentCueIndex = idx;
                 changed = true;
+            }
+            if (seekAnchorCue != null && idx == seekAnchorIndex) {
+                clearSeekAnchorLocked();
             }
         }
         if (changed) {
@@ -638,6 +650,62 @@ public class SubtitleRepository implements LineSource {
 
     public long getPlaybackPositionMs() {
         return playbackPositionMs;
+    }
+
+    /** 最近一次采集到的播放状态（media3 口径）；-1 = 尚未拿到。 */
+    public int getPlaybackState() {
+        return lastPlaybackState;
+    }
+
+    /**
+     * 点击 seek 已发出、等待新播放样本期间，用目标 cue 作为显示当前行。
+     * 只在 cue 仍是当前列表中的同一个对象时生效，换轨 / 清字幕 / 换列表都会失配。
+     */
+    public void beginSeekAnchor(int cueIdx, SubtitleCue cue, long untilUptimeMs) {
+        boolean started = false;
+        synchronized (lock) {
+            if (cue != null && cueIdx >= 0 && cueIdx < cues.size()
+                    && cues.get(cueIdx) == cue) {
+                seekAnchorIndex = cueIdx;
+                seekAnchorCue = cue;
+                seekAnchorUntilMs = untilUptimeMs;
+                started = true;
+            }
+        }
+        if (started) {
+            notifyObservers();
+        }
+    }
+
+    /** 是否有仍在有效期内的点击 seek 目标锚。 */
+    public boolean hasActiveSeekAnchor() {
+        synchronized (lock) {
+            if (!isSeekAnchorAllowedLocked() || !isSeekAnchorValidLocked()) {
+                clearSeekAnchorLocked();
+                return false;
+            }
+            return SystemClock.uptimeMillis() < seekAnchorUntilMs;
+        }
+    }
+
+    private void clearSeekAnchorLocked() {
+        seekAnchorIndex = -1;
+        seekAnchorCue = null;
+        seekAnchorUntilMs = 0L;
+    }
+
+    private boolean isSeekAnchorAllowedLocked() {
+        try {
+            SubtitleConfig c = RemoteConfig.get();
+            return c.experimentalEnabled && c.subtitleClickSeekEnabled;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private boolean isSeekAnchorValidLocked() {
+        return seekAnchorCue != null && seekAnchorIndex >= 0 && seekAnchorIndex < cues.size()
+                && cues.get(seekAnchorIndex) == seekAnchorCue;
     }
 
     /** 必须在持有 lock 的情况下调用。 */
@@ -2540,6 +2608,13 @@ public class SubtitleRepository implements LineSource {
             // 【973】previousTrackCuesHidden：上一轨的 cue 不再定位（否则显示层会画出上一轨的句子）
             if (pendingTrackDecision || previousTrackCuesHidden || cues.isEmpty()) {
                 return -1;
+            }
+            if (seekAnchorCue != null) {
+                if (isSeekAnchorAllowedLocked() && isSeekAnchorValidLocked()
+                        && SystemClock.uptimeMillis() < seekAnchorUntilMs) {
+                    return seekAnchorIndex;
+                }
+                clearSeekAnchorLocked();
             }
             if (currentCueIndex >= 0 && currentCueIndex < cues.size()) {
                 return currentCueIndex;

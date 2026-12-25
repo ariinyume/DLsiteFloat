@@ -40,7 +40,7 @@ public final class AdapterHealth {
 
     private static final String TAG = "[DLsiteSoundFloat:Health]";
 
-    /** 七条链路。名字直接进日志，保持短且可 grep。 */
+    /** 八条链路。名字直接进日志，保持短且可 grep。 */
     public enum Item {
         /** 网络通道 0：{@code Response.Builder.build()} 形状锚点。 */
         NET_BUILD,
@@ -48,6 +48,8 @@ public final class AdapterHealth {
         NET_RN,
         /** 播放状态：{@code AudioPlaylist/AudioPlayer} 的无参 {@code Map} 状态方法。 */
         AUDIO_STATUS,
+        /** 字幕点击跳转：活跃 ExoPlayer 的原生 seek 写进度入口。 */
+        SEEK,
         /** 播放页判定：主滑条 + 时间文本配对（视图树扫描）。 */
         VIEW_PAGE,
         /**
@@ -180,7 +182,7 @@ public final class AdapterHealth {
     /**
      * 【code 1065 / C1】紧凑摘要（无 Android 依赖，可单测）。
      *
-     * <p>形如 {@code 5/7 HIT · NET_BUILD=HIT NET_RN=DEGRADED …}。
+ * <p>形如 {@code 5/8 HIT · NET_BUILD=HIT NET_RN=DEGRADED …}。
      * 【code 1066】设置页不再上屏；由宿主应答时打进 LSPosed 日志。
      */
     public static synchronized String summaryLine() {

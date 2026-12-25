@@ -33,6 +33,7 @@ import android.view.WindowManager;
 import android.view.WindowMetrics;
 
 import io.github.ariinyume.dlsitesoundfloat.data.SubtitleRepository;
+import io.github.ariinyume.dlsitesoundfloat.hook.SubtitleSeekController;
 import io.github.ariinyume.dlsitesoundfloat.view.FloatingSubtitleView;
 import io.github.ariinyume.dlsitesoundfloat.view.GripIndicatorView;
 
@@ -693,7 +694,11 @@ public class FloatingWindowManager {
                         // 显示右上角关闭按钮（✕）；【code 944】之后 5s 内没人点它，
                         // 视图侧会自动把它藏回去。
                         if (!moved && !resizing) {
+                            int cue = view.hitCueAt(event.getRawX(), event.getRawY());
                             view.onPanelTapped();
+                            if (cue >= 0) {
+                                SubtitleSeekController.requestCue(cue);
+                            }
                         } else {
                             LogGate.debug(TAG, " touch UP moved=" + moved
                                     + " resizing=" + resizing + " -> no tap toggle");

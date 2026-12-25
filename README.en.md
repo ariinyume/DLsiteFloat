@@ -4,8 +4,8 @@
 
 > An LSPosed / Xposed module that pins a **floating subtitle window** synced with playback progress onto the **playback page** of DLsiteSound (the DLsite audio app), and can also mirror subtitles to the **system status bar** (injected inside the SystemUI process).
 
-- Current version: **2.5.2** (`DLsiteFloat-2.5.2-code1096-debug.apk`, package `io.github.ariinyume.dlsitesoundfloat`)
-- 📦 Download APK: [Releases · v2.5.2](https://github.com/ariinyume/DLsiteFloat/releases/tag/v2.5.2)
+- Current version: **2.5.3** (`DLsiteFloat-2.5.3-code1097-debug.apk`, package `io.github.ariinyume.dlsitesoundfloat`)
+- 📦 Download APK: [Releases · v2.5.3](https://github.com/ariinyume/DLsiteFloat/releases/tag/v2.5.3)
 - ⭐ Xposed repository: [DLsiteFloat - DLsiteSound floating window / status bar subtitle module](https://github.com/Xposed-Modules-Repo/io.github.ariinyume.dlsitesoundfloat)
 
 
@@ -62,6 +62,7 @@
   - **Subtitle cache**: can automatically capture subtitle files while caching / playing tracks; covers the two sub-features "offline subtitle cache" and "subtitle prefetch", and keeps subtitles available when the network is poor. **What each readout means, when it resets to zero, and common misreadings** are explained in [docs/字幕缓存读数说明.md](docs/字幕缓存读数说明.md). Track switching still prefers **cloud subtitles first**.
     - ⚠️ **You may see the cache "reset" once after an upgrade**: if a module upgrade changes the cache format, the old cache is **invalidated and rebuilt wholesale** — play the works again and it comes back.
   - **Fullscreen subtitles**: when on, **long-press** the playback-page "Popup" capsule to enter the fullscreen lyrics layer (unavailable when there are no subtitles). Cover-art palette + blur backdrop; top-right settings for typography (active/inactive scale + alignment) are fullscreen-only and persisted; other typography mostly follows the floating window.
+  - **Tap a subtitle line to seek** (off by default): when enabled, tapping a non-current line in the floating window or fullscreen layer jumps playback to the start of that line. Playback keeps playing or stays paused as before; available only when the host player is ready.
 
 - **Subtitle alignment by playback progress**: subtitle lines are aligned against the player's (`ExoPlayer` / expo audio) real playback progress.
 
@@ -98,7 +99,7 @@
 
 ## Tested on
 
-- Software version: DLsiteSound **2.25.0** (verified set also includes 2.22.0 - 2.24.1)
+- Software version: DLsiteSound **2.26.2** (verified set also includes 2.22.0 - 2.26.1)
 
 - Device: OnePlus 15, ColorOS 17
 

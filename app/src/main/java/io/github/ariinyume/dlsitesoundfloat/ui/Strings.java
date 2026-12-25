@@ -188,6 +188,12 @@ public enum Strings {
     FULLSCREEN_SUBTITLE_HINT("在宿主播放页长按悬浮窗按钮使用",
             "在宿主播放頁長按懸浮窗按鈕使用",
             "Long-press the floating button on the player page"),
+    /** 实验性子开关：点击字幕行跳到该句。 */
+    SUBTITLE_CLICK_SEEK("点击字幕行跳转进度", "點擊字幕列跳轉進度", "Tap a subtitle line to seek"),
+    /** 「点击字幕行跳转进度」下方说明。 */
+    SUBTITLE_CLICK_SEEK_HINT("点非当前字幕行跳到该句开头；仅播放器就绪时有效",
+            "點非目前字幕列跳到該句開頭；僅播放器就緒時有效",
+            "Tap a non-current line to jump to its start; available when the player is ready"),
     /** 全屏字幕独立对齐（三段：左/中/右）。 */
     FULLSCREEN_ALIGN("全屏字幕对齐", "全螢幕字幕對齊", "Fullscreen alignment"),
     /** 全屏右下角：跟随字幕（仅手滑后出现；文案三语固定，无「点击跟随」态）。 */

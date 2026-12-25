@@ -880,6 +880,50 @@ public class FloatingSubtitleView extends FrameLayout {
                 && Math.abs(y - (getHeight() - centerOff)) <= half;
     }
 
+    /**
+     * 把窗口坐标命中成全局 cue 下标；没有命中（空白 / 当前未渲染的 cue）返回 -1。
+     *
+     * <p>只做几何查询，不消费触摸。窗口根的拖动/缩放仍由 FloatingWindowManager 统一处理；
+     * 普通点击在 ACTION_UP 且未拖动时才查询本方法。
+     */
+    public int hitCueAt(float rawX, float rawY) {
+        if (closeBtn != null && closeBtn.getVisibility() == VISIBLE) {
+            int[] loc = new int[2];
+            closeBtn.getLocationOnScreen(loc);
+            if (rawX >= loc[0] && rawX < loc[0] + closeBtn.getWidth()
+                    && rawY >= loc[1] && rawY < loc[1] + closeBtn.getHeight()) {
+                return -1;
+            }
+        }
+        if (container == null || cueBlockStart == null || cueBlockEnd == null) {
+            return -1;
+        }
+        int[] viewport = new int[2];
+        scrollView.getLocationOnScreen(viewport);
+        if (rawY < viewport[1] || rawY >= viewport[1] + scrollView.getHeight()) {
+            return -1; // 滚出裁切区的行不响应点击
+        }
+        for (int childIndex = 0; childIndex < container.getChildCount(); childIndex++) {
+            View child = container.getChildAt(childIndex);
+            if (child == null || child.getVisibility() != VISIBLE) {
+                continue;
+            }
+            int[] loc = new int[2];
+            child.getLocationOnScreen(loc);
+            if (rawX < loc[0] || rawX >= loc[0] + child.getWidth()
+                    || rawY < loc[1] || rawY >= loc[1] + child.getHeight()) {
+                continue;
+            }
+            for (int k = 0; k < cueBlockStart.length; k++) {
+                if (childIndex >= cueBlockStart[k] && childIndex <= cueBlockEnd[k]) {
+                    return cueBlockFrom + k;
+                }
+            }
+            return -1;
+        }
+        return -1;
+    }
+
     public void updateFromRepository() {
         SubtitleRepository repo = SubtitleRepository.getInstance();
         List<SubtitleCue> cues = repo.getCues();
